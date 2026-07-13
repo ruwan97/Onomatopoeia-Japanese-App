@@ -1,123 +1,143 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:onomatopoeia_app/data/models/user_model.dart';
 
 class UserProvider extends ChangeNotifier {
-  String _username = 'Learner';
-  String _email = 'learner@example.com';
-  int _learnedWords = 0;
-  int _favoriteCount = 0;
-  int _streakDays = 0;
-  int _userLevel = 1;
-  double _totalMastery = 0.0;
-  DateTime _lastLogin = DateTime.now();
-
-  static const String _userKey = 'user_data';
+  static const String _userBoxName = 'user_box';
+  static const String _userKey = 'current_user';
+  
+  User? _user;
+  late Box<User> _box;
 
   UserProvider() {
-    _loadUserData();
+    _initHive();
+  }
+
+  Future<void> _initHive() async {
+    _box = Hive.box<User>(_userBoxName);
+    _loadUser();
+  }
+
+  void _loadUser() {
+    _user = _box.get(_userKey);
+    
+    if (_user == null) {
+      _user = User(
+        id: 'user_${DateTime.now().millisecondsSinceEpoch}',
+        username: 'Learner',
+        email: 'learner@example.com',
+      );
+      _saveUser();
+    } else {
+      _updateStreak();
+    }
+    notifyListeners();
   }
 
   // Getters
-  String get username => _username;
-  String get email => _email;
-  int get learnedWords => _learnedWords;
-  int get favoriteCount => _favoriteCount;
-  int get streakDays => _streakDays;
-  int get userLevel => _userLevel;
-  double get totalMastery => _totalMastery;
-  DateTime get lastLogin => _lastLogin;
+  User? get user => _user;
+  String get username => _user?.username ?? 'Learner';
+  String get email => _user?.email ?? 'learner@example.com';
+  int get learnedWords => _user?.totalWordsLearned ?? 0;
+  int get favoriteCount => _user?.totalFavorites ?? 0;
+  int get streakDays => _user?.streakDays ?? 0;
+  int get userLevel => _user?.level ?? 1;
+  int get experience => _user?.experience ?? 0;
+  double get levelProgress => _user?.levelProgress ?? 0.0;
+  
+  // Return percentage (0-100) for UI compatibility
+  double get totalMastery => (_user?.totalMastery ?? 0.0) * 100;
+  
+  DateTime get lastLogin => _user?.lastLogin ?? DateTime.now();
+  Map<String, dynamic> get preferences => _user?.preferences ?? {};
 
-  // Load user data from shared preferences
-  Future<void> _loadUserData() async {
-    final prefs = await SharedPreferences.getInstance();
-    _username = prefs.getString('username') ?? 'Learner';
-    _email = prefs.getString('email') ?? 'learner@example.com';
-    _learnedWords = prefs.getInt('learnedWords') ?? 0;
-    _favoriteCount = prefs.getInt('favoriteCount') ?? 0;
-    _streakDays = prefs.getInt('streakDays') ?? 0;
-    _userLevel = prefs.getInt('userLevel') ?? 1;
-    _totalMastery = prefs.getDouble('totalMastery') ?? 0.0;
-
-    final lastLoginString = prefs.getString('lastLogin');
-    if (lastLoginString != null) {
-      _lastLogin = DateTime.parse(lastLoginString);
-      _updateStreak();
-    }
-
-    notifyListeners();
+  Locale? get locale {
+    final lang = preferences['language'] ?? 'system';
+    if (lang == 'en') return const Locale('en');
+    if (lang == 'ja') return const Locale('ja');
+    return null; // System default
   }
 
-  // Save user data to shared preferences
-  Future<void> _saveUserData() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('username', _username);
-    await prefs.setString('email', _email);
-    await prefs.setInt('learnedWords', _learnedWords);
-    await prefs.setInt('favoriteCount', _favoriteCount);
-    await prefs.setInt('streakDays', _streakDays);
-    await prefs.setInt('userLevel', _userLevel);
-    await prefs.setDouble('totalMastery', _totalMastery);
-    await prefs.setString('lastLogin', _lastLogin.toIso8601String());
+  Map<String, dynamic> getUserStats() {
+    return {
+      'username': username,
+      'level': userLevel,
+      'learnedWords': learnedWords,
+      'favorites': favoriteCount,
+      'streak': streakDays,
+      'mastery': totalMastery,
+      'experience': experience,
+      'levelProgress': levelProgress,
+    };
   }
 
-  // Update streak
-  void _updateStreak() {
-    final now = DateTime.now();
-    final difference = now.difference(_lastLogin);
-
-    if (difference.inDays == 1) {
-      // Consecutive day
-      _streakDays++;
-    } else if (difference.inDays > 1) {
-      // Streak broken
-      _streakDays = 1;
-    } else if (_streakDays == 0) {
-      // First day
-      _streakDays = 1;
+  Future<void> _saveUser() async {
+    if (_user != null) {
+      await _box.put(_userKey, _user!);
     }
-
-    _lastLogin = now;
-    _saveUserData();
-    notifyListeners();
   }
 
   // Update methods
   void updateUsername(String newUsername) {
-    _username = newUsername;
-    _saveUserData();
-    notifyListeners();
+    if (_user != null) {
+      _user = _user!.copyWith(username: newUsername);
+      _saveUser();
+      notifyListeners();
+    }
   }
 
   void updateEmail(String newEmail) {
-    _email = newEmail;
-    _saveUserData();
-    notifyListeners();
+    if (_user != null) {
+      _user = _user!.copyWith(email: newEmail);
+      _saveUser();
+      notifyListeners();
+    }
   }
 
   void incrementLearnedWords() {
-    _learnedWords++;
-    _checkLevelUp();
-    _saveUserData();
-    notifyListeners();
+    if (_user != null) {
+      final updatedUser = _user!.copyWith();
+      updatedUser.incrementWordsLearned();
+      _user = updatedUser;
+      _saveUser();
+      notifyListeners();
+    }
   }
 
   void updateFavoriteCount(int count) {
-    _favoriteCount = count;
-    _saveUserData();
-    notifyListeners();
+    if (_user != null) {
+      _user = _user!.copyWith(totalFavorites: count);
+      _saveUser();
+      notifyListeners();
+    }
   }
 
-  void updateTotalMastery(double mastery) {
-    _totalMastery = mastery;
-    _saveUserData();
-    notifyListeners();
+  void updateCategoryProgress(String category, int progress) {
+    if (_user != null) {
+      final newProgress = Map<String, int>.from(_user!.categoryProgress);
+      newProgress[category] = progress;
+      _user = _user!.copyWith(categoryProgress: newProgress);
+      _saveUser();
+      notifyListeners();
+    }
   }
 
-  void _checkLevelUp() {
-    final newLevel = (_learnedWords ~/ 10) + 1;
-    if (newLevel > _userLevel) {
-      _userLevel = newLevel;
-      // You could trigger a level up animation here
+  void _updateStreak() {
+    if (_user != null) {
+      final updatedUser = _user!.copyWith();
+      updatedUser.updateStreak();
+      _user = updatedUser.copyWith(lastLogin: DateTime.now());
+      _saveUser();
+    }
+  }
+
+  void updatePreference(String key, dynamic value) {
+    if (_user != null) {
+      final newPrefs = Map<String, dynamic>.from(_user!.preferences);
+      newPrefs[key] = value;
+      _user = _user!.copyWith(preferences: newPrefs);
+      _saveUser();
+      notifyListeners();
     }
   }
 
@@ -125,103 +145,35 @@ class UserProvider extends ChangeNotifier {
     bool? correctAnswer,
     bool? quizCompleted,
   }) {
-    // You can implement this based on your needs
-    // For example:
+    if (_user == null) return;
+
+    final stats = Map<String, dynamic>.from(_user!.studyStats);
+    
     if (correctAnswer != null) {
       if (correctAnswer) {
-        // Increment correct answers counter
+        stats['correctAnswers'] = (stats['correctAnswers'] ?? 0) + 1;
       } else {
-        // Increment incorrect answers counter
+        stats['incorrectAnswers'] = (stats['incorrectAnswers'] ?? 0) + 1;
+      }
+      
+      final num correct = stats['correctAnswers'] ?? 0;
+      final num incorrect = stats['incorrectAnswers'] ?? 0;
+      if (correct + incorrect > 0) {
+        stats['accuracy'] = correct / (correct + incorrect);
       }
     }
 
     if (quizCompleted == true) {
-      // Increment quizzes completed counter
+      stats['quizzesCompleted'] = (stats['quizzesCompleted'] ?? 0) + 1;
     }
 
-    _saveUserData();
+    _user = _user!.copyWith(studyStats: stats);
+    _saveUser();
     notifyListeners();
   }
 
-  // Reset user data
   Future<void> resetData() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_userKey);
-
-    _username = 'Learner';
-    _email = 'learner@example.com';
-    _learnedWords = 0;
-    _favoriteCount = 0;
-    _streakDays = 0;
-    _userLevel = 1;
-    _totalMastery = 0.0;
-    _lastLogin = DateTime.now();
-
-    await _saveUserData();
-    notifyListeners();
-  }
-
-  // Get user stats for display
-  Map<String, dynamic> getUserStats() {
-    return {
-      'username': _username,
-      'level': _userLevel,
-      'learnedWords': _learnedWords,
-      'favorites': _favoriteCount,
-      'streak': _streakDays,
-      'mastery': _totalMastery,
-    };
-  }
-
-  // Export user data (for backup)
-  Map<String, dynamic> exportData() {
-    return {
-      'username': _username,
-      'email': _email,
-      'learnedWords': _learnedWords,
-      'favoriteCount': _favoriteCount,
-      'streakDays': _streakDays,
-      'userLevel': _userLevel,
-      'totalMastery': _totalMastery,
-      'lastLogin': _lastLogin.toIso8601String(),
-    };
-  }
-
-  // Import user data (for restore)
-  Future<void> importData(Map<String, dynamic> data) async {
-    _username = data['username'] ?? _username;
-    _email = data['email'] ?? _email;
-    _learnedWords = data['learnedWords'] ?? _learnedWords;
-    _favoriteCount = data['favoriteCount'] ?? _favoriteCount;
-    _streakDays = data['streakDays'] ?? _streakDays;
-    _userLevel = data['userLevel'] ?? _userLevel;
-    _totalMastery = data['totalMastery'] ?? _totalMastery;
-
-    final lastLoginString = data['lastLogin'];
-    if (lastLoginString != null) {
-      _lastLogin = DateTime.parse(lastLoginString);
-    }
-
-    await _saveUserData();
-    notifyListeners();
-  }
-
-  Map<String, dynamic> get preferences {
-    // Return default preferences if not implemented yet
-    return {
-      'theme': 'system',
-      'notifications': true,
-      'sound': true,
-      'vibration': true,
-      'autoPlay': false,
-      'difficulty': 'adaptive',
-      'language': 'system',
-    };
-  }
-
-  Future<void> updatePreference(String key, dynamic value) async {
-    // Implement preference update logic here
-    // For now, just notify listeners
-    notifyListeners();
+    await _box.delete(_userKey);
+    _loadUser();
   }
 }

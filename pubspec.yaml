@@ -9,12 +9,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # Core UI
   cupertino_icons: ^1.0.6
 
   # State Management
   provider: ^6.1.2
+  equatable: ^2.0.5
 
   # UI Enhancement
   google_fonts: ^6.1.0
@@ -34,7 +37,7 @@ dependencies:
   # Utilities
   url_launcher: ^6.2.2
   share_plus: ^7.2.2
-  intl: ^0.19.0
+  intl: 0.20.2 # Pinned to match flutter_localizations requirements
 
   # Celebration Effects
   confetti: ^0.7.0

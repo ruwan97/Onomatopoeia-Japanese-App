@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
@@ -5,27 +7,53 @@ import 'package:onomatopoeia_app/core/themes/theme_provider.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 import 'package:onomatopoeia_app/data/models/user_model.dart';
 import 'package:onomatopoeia_app/data/models/achievement_model.dart';
+import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
+import 'package:onomatopoeia_app/data/providers/user_provider.dart';
+import 'package:onomatopoeia_app/services/audio_service.dart';
+import 'package:onomatopoeia_app/services/navigation_service.dart';
 import 'package:onomatopoeia_app/app.dart';
+import 'package:logger/logger.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Hive
-  await Hive.initFlutter();
+    // Setup Logger
+    final logger = Logger(
+      printer: PrettyPrinter(methodCount: 0),
+    );
 
-  // Register adapters (these will be generated)
-  Hive.registerAdapter(OnomatopoeiaAdapter());
-  Hive.registerAdapter(UserAdapter());
-  Hive.registerAdapter(AchievementAdapter());
-  Hive.registerAdapter(AchievementTypeAdapter());
+    // Global Flutter Error handling
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.presentError(details);
+      logger.e("Flutter Error: ${details.exception}", error: details.exception, stackTrace: details.stack);
+    };
 
-  // Open boxes
-  await Hive.openBox<Onomatopoeia>('onomatopoeia_box');
-  await Hive.openBox<User>('user_box');
-  await Hive.openBox('settings_box');
-  await Hive.openBox<Achievement>('achievements_box');
+    // Global Asynchronous Error handling
+    PlatformDispatcher.instance.onError = (error, stack) {
+      logger.e("Platform Error: $error", error: error, stackTrace: stack);
+      return true;
+    };
 
-  runApp(const MyApp());
+    // Initialize Hive
+    await Hive.initFlutter();
+
+    // Register adapters
+    Hive.registerAdapter(OnomatopoeiaAdapter());
+    Hive.registerAdapter(UserAdapter());
+    Hive.registerAdapter(AchievementAdapter());
+    Hive.registerAdapter(AchievementTypeAdapter());
+
+    // Open boxes
+    await Hive.openBox<Onomatopoeia>('onomatopoeia_box');
+    await Hive.openBox<User>('user_box');
+    await Hive.openBox('settings_box');
+    await Hive.openBox<Achievement>('achievements_box');
+
+    runApp(const MyApp());
+  }, (error, stack) {
+    debugPrint("Uncaught error: $error");
+  });
 }
 
 class MyApp extends StatelessWidget {
@@ -36,6 +64,10 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => OnomatopoeiaProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+        Provider(create: (_) => AudioService()),
+        Provider(create: (_) => NavigationService()),
       ],
       child: const OnomatopoeiaApp(),
     );

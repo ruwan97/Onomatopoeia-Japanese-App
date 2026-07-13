@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
 class AudioPlayerWidget extends StatefulWidget {
   final String soundPath;
+  final Color? color;
 
   const AudioPlayerWidget({
     super.key,
     required this.soundPath,
+    this.color,
   });
 
   @override
@@ -34,15 +37,10 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     setState(() => _isLoading = true);
 
     try {
-      // Ensure the sound path is correct
       String assetPath = widget.soundPath;
-
-      // Remove leading slash if present
       if (assetPath.startsWith('/')) {
         assetPath = assetPath.substring(1);
       }
-
-      // Add assets prefix if not present
       if (!assetPath.startsWith('assets/')) {
         assetPath = 'assets/$assetPath';
       }
@@ -60,35 +58,60 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         }
       });
     } catch (e) {
-      print('Error playing audio: $e');
       setState(() => _isLoading = false);
-
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Could not play audio: ${widget.soundPath}'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showAudioComingSoonDialog();
       }
     }
   }
 
+  void _showAudioComingSoonDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Row(
+          children: [
+            Icon(Icons.info_outline, color: AppColors.doraemonBlue),
+            SizedBox(width: 12),
+            Text('Coming Soon'),
+          ],
+        ),
+        content: const Text(
+          'Audio recordings for this word are currently being prepared. They will be available in a future update!',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: _playAudio,
-      icon: _isLoading
-          ? const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Icon(
-              _isPlaying ? Icons.stop : Icons.volume_up,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-      tooltip: _isPlaying ? 'Stop' : 'Play sound',
+    return Container(
+      decoration: BoxDecoration(
+        color: (widget.color ?? AppColors.doraemonBlue).withOpacity(0.1),
+        shape: BoxShape.circle,
+      ),
+      child: IconButton(
+        onPressed: _playAudio,
+        icon: _isLoading
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(
+                _isPlaying ? Icons.stop_rounded : Icons.volume_up_rounded,
+                color: widget.color ?? AppColors.doraemonBlue,
+                size: 28,
+              ),
+        tooltip: _isPlaying ? 'Stop' : 'Play sound',
+      ),
     );
   }
 }

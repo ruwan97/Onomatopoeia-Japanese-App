@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
-import 'package:onomatopoeia_app/core/utils/helpers/color_helper.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
-
-import '../../../core/themes/app_colors.dart';
+import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
 class LanguageSettingsPage extends StatefulWidget {
   const LanguageSettingsPage({super.key});
@@ -25,14 +23,9 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
   }
 
   final List<Map<String, String>> languages = [
-    {'code': 'system', 'name': 'System Default', 'native': 'Follow device'},
+    {'code': 'system', 'name': 'System Default', 'native': 'Follow device settings'},
     {'code': 'en', 'name': 'English', 'native': 'English'},
     {'code': 'ja', 'name': 'Japanese', 'native': '日本語'},
-    {'code': 'es', 'name': 'Spanish', 'native': 'Español'},
-    {'code': 'fr', 'name': 'French', 'native': 'Français'},
-    {'code': 'de', 'name': 'German', 'native': 'Deutsch'},
-    {'code': 'ko', 'name': 'Korean', 'native': '한국어'},
-    {'code': 'zh', 'name': 'Chinese', 'native': '中文'},
   ];
 
   void _selectLanguage(String languageCode) {
@@ -41,6 +34,14 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
     });
     Provider.of<UserProvider>(context, listen: false)
         .updatePreference('language', languageCode);
+        
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Language preference updated to ${languages.firstWhere((l) => l['code'] == languageCode)['name']}'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -53,43 +54,46 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
         showBackButton: true,
       ),
       body: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         itemCount: languages.length,
         itemBuilder: (context, index) {
           final language = languages[index];
           final isSelected = _selectedLanguage == language['code'];
 
           return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: isSelected ? 4 : 1,
             child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               leading: Container(
-                width: 40,
-                height: 40,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: ColorHelper.primaryWithOpacity10(context),
-                  borderRadius: BorderRadius.circular(20),
+                  color: isSelected ? doraemonBlue : doraemonBlue.withOpacity(0.1),
+                  shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
-                    language['code'] == 'system'
-                        ? '🌐'
-                        : language['code']!.toUpperCase(),
-                    style: language['code'] == 'system'
-                        ? const TextStyle(fontSize: 20)
-                        : AppTextStyles.bodyMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: doraemonBlue,
-                          ),
+                    language['code'] == 'system' ? '🌐' : language['code']!.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected ? Colors.white : doraemonBlue,
+                    ),
                   ),
                 ),
               ),
-              title: Text(language['name']!),
+              title: Text(
+                language['name']!,
+                style: AppTextStyles.bodyLarge.copyWith(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
               subtitle: Text(language['native']!),
               trailing: isSelected
-                  ? const Icon(
-                      Icons.check_circle,
-                      color: doraemonBlue,
-                    )
-                  : null,
+                  ? const Icon(Icons.check_circle, color: doraemonBlue, size: 28)
+                  : const Icon(Icons.circle_outlined, color: Colors.grey),
               onTap: () => _selectLanguage(language['code']!),
             ),
           );

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 import 'package:onomatopoeia_app/data/repositories/onomatopoeia_repository.dart';
 
 class OnomatopoeiaProvider extends ChangeNotifier {
   final OnomatopoeiaRepository _repository = OnomatopoeiaRepository();
+  static const String _boxName = 'onomatopoeia_box';
 
   List<Onomatopoeia> _onomatopoeiaList = [];
   List<Onomatopoeia> _filteredList = [];
@@ -11,23 +13,16 @@ class OnomatopoeiaProvider extends ChangeNotifier {
   String _selectedCategory = 'All';
   bool _isLoading = false;
 
-  // Advanced filter variables
   List<int> _selectedDifficulties = [];
   List<String> _selectedSoundTypes = [];
   String _currentSortType = 'default';
 
   List<Onomatopoeia> get onomatopoeiaList => _onomatopoeiaList;
-
   List<Onomatopoeia> get filteredList => _filteredList;
-
   String get selectedCategory => _selectedCategory;
-
   bool get isLoading => _isLoading;
-
   List<int> get selectedDifficulties => _selectedDifficulties;
-
   List<String> get selectedSoundTypes => _selectedSoundTypes;
-
   String get currentSortType => _currentSortType;
 
   OnomatopoeiaProvider() {
@@ -38,13 +33,33 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      // 1. Load base data from repository (JSON)
+      final baseList = await _repository.getOnomatopoeiaList();
+      
+      // 2. Sync with Hive storage
+      final box = Hive.box<Onomatopoeia>(_boxName);
+      
+      _onomatopoeiaList = baseList.map((baseItem) {
+        final storedItem = box.get(baseItem.id);
+        if (storedItem != null) {
+          return storedItem;
+        }
+        return baseItem;
+      }).toList();
 
-    _onomatopoeiaList = await _repository.getOnomatopoeiaList();
-    _filteredList = _onomatopoeiaList;
+      _filteredList = _onomatopoeiaList;
+    } catch (e) {
+      debugPrint('Error loading onomatopoeia data: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
-    _isLoading = false;
-    notifyListeners();
+  void _persistItem(Onomatopoeia item) {
+    final box = Hive.box<Onomatopoeia>(_boxName);
+    box.put(item.id, item);
   }
 
   void searchOnomatopoeia(String query) {
@@ -57,7 +72,6 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     _applyFilters();
   }
 
-  // Public method for advanced filtering
   void applyFilters({
     List<int> difficulties = const [],
     List<String> soundTypes = const [],
@@ -66,45 +80,32 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     _selectedDifficulties = difficulties;
     _selectedSoundTypes = soundTypes;
     _currentSortType = sortType;
-
     _applyFilters();
   }
 
   void _applyFilters() {
     List<Onomatopoeia> filtered = _onomatopoeiaList;
 
-    // Apply category filter
     if (_selectedCategory != 'All') {
-      filtered =
-          filtered.where((item) => item.category == _selectedCategory).toList();
+      filtered = filtered.where((item) => item.category == _selectedCategory).toList();
     }
 
-    // Apply difficulty filter
     if (_selectedDifficulties.isNotEmpty) {
-      filtered = filtered
-          .where((item) => _selectedDifficulties.contains(item.difficulty))
-          .toList();
+      filtered = filtered.where((item) => _selectedDifficulties.contains(item.difficulty)).toList();
     }
 
-    // Apply sound type filter
     if (_selectedSoundTypes.isNotEmpty) {
-      filtered = filtered
-          .where((item) => _selectedSoundTypes.contains(item.soundType))
-          .toList();
+      filtered = filtered.where((item) => _selectedSoundTypes.contains(item.soundType)).toList();
     }
 
-    // Apply search filter
     if (_searchQuery.isNotEmpty) {
-      filtered = filtered
-          .where((item) =>
-              item.japanese.toLowerCase().contains(_searchQuery) ||
-              item.romaji.toLowerCase().contains(_searchQuery) ||
-              item.meaning.toLowerCase().contains(_searchQuery) ||
-              item.exampleSentence.toLowerCase().contains(_searchQuery))
-          .toList();
+      filtered = filtered.where((item) =>
+          item.japanese.toLowerCase().contains(_searchQuery) ||
+          item.romaji.toLowerCase().contains(_searchQuery) ||
+          item.meaning.toLowerCase().contains(_searchQuery) ||
+          item.exampleSentence.toLowerCase().contains(_searchQuery)).toList();
     }
 
-    // Apply sorting
     _applySorting(filtered);
   }
 
@@ -130,9 +131,7 @@ class OnomatopoeiaProvider extends ChangeNotifier {
       case 'date_desc':
         sortedList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
         break;
-      case 'default':
       default:
-        // Keep original order
         break;
     }
 
@@ -143,9 +142,11 @@ class OnomatopoeiaProvider extends ChangeNotifier {
   void toggleFavorite(String id) {
     final index = _onomatopoeiaList.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _onomatopoeiaList[index] = _onomatopoeiaList[index].copyWith(
+      final updatedItem = _onomatopoeiaList[index].copyWith(
         isFavorite: !_onomatopoeiaList[index].isFavorite,
       );
+      _onomatopoeiaList[index] = updatedItem;
+      _persistItem(updatedItem);
       _applyFilters();
     }
   }
@@ -153,9 +154,11 @@ class OnomatopoeiaProvider extends ChangeNotifier {
   void incrementViewCount(String id) {
     final index = _onomatopoeiaList.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _onomatopoeiaList[index] = _onomatopoeiaList[index].copyWith(
+      final updatedItem = _onomatopoeiaList[index].copyWith(
         viewCount: _onomatopoeiaList[index].viewCount + 1,
       );
+      _onomatopoeiaList[index] = updatedItem;
+      _persistItem(updatedItem);
       notifyListeners();
     }
   }
@@ -173,7 +176,6 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     _applyFilters();
   }
 
-  // Clear all filters
   void clearAllFilters() {
     _selectedCategory = 'All';
     _selectedDifficulties = [];
@@ -184,17 +186,14 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Onomatopoeia> get favoriteList {
-    return onomatopoeiaList.where((item) => item.isFavorite).toList();
-  }
-
-  // In your OnomatopoeiaProvider class
   void incrementPracticeCount(String id) {
     final index = _onomatopoeiaList.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _onomatopoeiaList[index] = _onomatopoeiaList[index].copyWith(
+      final updatedItem = _onomatopoeiaList[index].copyWith(
         practiceCount: _onomatopoeiaList[index].practiceCount + 1,
       );
+      _onomatopoeiaList[index] = updatedItem;
+      _persistItem(updatedItem);
       _applyFilters();
     }
   }
@@ -205,14 +204,17 @@ class OnomatopoeiaProvider extends ChangeNotifier {
       final item = _onomatopoeiaList[index];
       final newQuizAttempts = item.quizAttempts + 1;
       final newCorrectAnswers = item.correctAnswers + (isCorrect ? 1 : 0);
-      final newMasteryLevel =
-          _calculateMasteryLevel(newCorrectAnswers, newQuizAttempts);
+      final newMasteryLevel = _calculateMasteryLevel(newCorrectAnswers, newQuizAttempts);
 
-      _onomatopoeiaList[index] = item.copyWith(
+      final updatedItem = item.copyWith(
         quizAttempts: newQuizAttempts,
         correctAnswers: newCorrectAnswers,
         masteryLevel: newMasteryLevel,
+        practiceCount: item.practiceCount + 1,
       );
+      
+      _onomatopoeiaList[index] = updatedItem;
+      _persistItem(updatedItem);
       _applyFilters();
     }
   }

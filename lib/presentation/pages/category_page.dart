@@ -31,22 +31,20 @@ class _CategoryPageState extends State<CategoryPage> {
         name: 'Animal',
         icon: Icons.pets,
         color: AppColors.animalColor,
-        description:
-            'Sounds made by animals including pets, wildlife, and insects',
+        description: 'Sounds made by animals including pets, wildlife, and insects',
       ),
       CategoryModel(
         id: 'nature',
         name: 'Nature',
         icon: Icons.park,
         color: AppColors.natureColor,
-        description:
-            'Natural environmental sounds from weather, water, and plants',
+        description: 'Natural environmental sounds from weather, water, and plants',
       ),
       CategoryModel(
         id: 'weather',
         name: 'Weather',
         icon: Icons.wb_sunny,
-        color: Colors.amber,
+        color: AppColors.weatherColor,
         description: 'Atmospheric and meteorological sound phenomena',
       ),
       CategoryModel(
@@ -54,32 +52,28 @@ class _CategoryPageState extends State<CategoryPage> {
         name: 'Human',
         icon: Icons.person,
         color: AppColors.humanColor,
-        description:
-            'Sounds related to human emotions, speech, and body functions',
+        description: 'Sounds related to human emotions, speech, and body functions',
       ),
       CategoryModel(
         id: 'emotions',
         name: 'Emotions',
         icon: Icons.sentiment_satisfied,
-        color: Colors.pink,
-        description:
-            'Descriptive states expressing feelings and psychological conditions',
+        color: AppColors.emotionColor,
+        description: 'Descriptive states expressing feelings and psychological conditions',
       ),
       CategoryModel(
         id: 'object',
         name: 'Object',
         icon: Icons.category,
         color: AppColors.objectColor,
-        description:
-            'Sounds produced by man-made objects and mechanical devices',
+        description: 'Sounds produced by man-made objects and mechanical devices',
       ),
       CategoryModel(
         id: 'food',
         name: 'Food',
         icon: Icons.restaurant,
         color: AppColors.foodColor,
-        description:
-            'Sounds related to eating, drinking, cooking, and food textures',
+        description: 'Sounds related to eating, drinking, cooking, and food textures',
       ),
       CategoryModel(
         id: 'vehicle',
@@ -93,8 +87,7 @@ class _CategoryPageState extends State<CategoryPage> {
         name: 'Music',
         icon: Icons.music_note,
         color: AppColors.musicColor,
-        description:
-            'Musical instrument sounds and performance-related onomatopoeia',
+        description: 'Musical instrument sounds and performance-related onomatopoeia',
       ),
       CategoryModel(
         id: 'technology',
@@ -107,22 +100,21 @@ class _CategoryPageState extends State<CategoryPage> {
         id: 'sports',
         name: 'Sports',
         icon: Icons.sports_soccer,
-        color: Colors.green,
+        color: AppColors.sportsColor,
         description: 'Sounds from athletic activities and sports events',
       ),
       CategoryModel(
         id: 'work',
         name: 'Work',
         icon: Icons.work,
-        color: Colors.brown,
-        description:
-            'Office, construction, and professional environment sounds',
+        color: AppColors.workColor,
+        description: 'Office, construction, and professional environment sounds',
       ),
       CategoryModel(
         id: 'magic',
         name: 'Magic',
         icon: Icons.auto_awesome,
-        color: Colors.purple,
+        color: AppColors.magicColor,
         description: 'Fantasy, magical, and supernatural sound effects',
       ),
     ];
@@ -186,24 +178,17 @@ class _CategoryPageState extends State<CategoryPage> {
         tag: 'category_${category.name}',
         child: Container(
           decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                category.color.withValues(alpha: 0.15),
-                category.color.withValues(alpha: 0.05),
-              ],
-            ),
             border: Border.all(
-              color: category.color.withValues(alpha: 0.3),
-              width: 1.5,
+              color: category.color.withValues(alpha: 0.2),
+              width: 2,
             ),
             boxShadow: [
               BoxShadow(
                 color: category.color.withValues(alpha: 0.1),
                 blurRadius: 10,
-                offset: const Offset(0, 5),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -211,13 +196,12 @@ class _CategoryPageState extends State<CategoryPage> {
             padding: const EdgeInsets.all(12),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: category.color.withValues(alpha: 0.15),
+                    color: category.color.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -227,46 +211,20 @@ class _CategoryPageState extends State<CategoryPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Flexible(
-                  child: Text(
-                    category.name,
-                    style: AppTextStyles.headlineSmall.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  category.name,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
                   ),
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: category.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '$count words',
-                    style: AppTextStyles.caption.copyWith(
-                      color: category.color,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Flexible(
-                  child: Text(
-                    category.description,
-                    style: AppTextStyles.caption.copyWith(
-                      color: Colors.grey.shade600,
-                      fontSize: 10,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  '$count words',
+                  style: AppTextStyles.caption.copyWith(
+                    color: category.color,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
@@ -278,7 +236,6 @@ class _CategoryPageState extends State<CategoryPage> {
   }
 }
 
-// Category Model Class
 class CategoryModel {
   final String id;
   final String name;
