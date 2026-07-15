@@ -1,0 +1,23 @@
+{
+  "appTitle": "日本語オノマトペ",
+  "home": "ホーム",
+  "categories": "カテゴリー",
+  "library": "ライブラリ",
+  "quiz": "クイズ",
+  "profile": "プロフィール",
+  "welcomeBack": "おかえりなさい、",
+  "searchHint": "オノマトペを検索...",
+  "noResults": "結果が見つかりません",
+  "clearFilters": "フィルターをクリア",
+  "featuredToday": "今日の注目",
+  "results": "件の結果",
+  "level": "レベル",
+  "words": "単語数",
+  "streak": "継続日数",
+  "days": "日",
+  "favorites": "お気に入り",
+  "history": "履歴",
+  "practice": "練習",
+  "mastered": "マスター済み",
+  "learningProgress": "学習状況"
+}

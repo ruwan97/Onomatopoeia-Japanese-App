@@ -8,6 +8,8 @@ import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.d
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/home/featured_card.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import 'onomatopoeia_details_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -18,7 +20,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final ScrollController _scrollController = ScrollController();
   String _currentSort = 'default';
   int _selectedCategoryIndex = 0;
   List<String> _categories = ['All'];
@@ -27,19 +28,12 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     _loadCategories();
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    setState(() {});
   }
 
   Future<void> _loadCategories() async {
@@ -53,45 +47,9 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Color _getCategoryColor(String category) {
-    switch (category) {
-      case 'All': return AppColors.doraemonBlue;
-      case 'Animal': return AppColors.animalColor;
-      case 'Nature': return AppColors.natureColor;
-      case 'Weather': return AppColors.weatherColor;
-      case 'Human': return AppColors.humanColor;
-      case 'Emotions': return AppColors.emotionColor;
-      case 'Object': return AppColors.objectColor;
-      case 'Food': return AppColors.foodColor;
-      case 'Vehicle': return AppColors.vehicleColor;
-      case 'Music': return AppColors.musicColor;
-      case 'Technology': return AppColors.technologyColor;
-      case 'Sports': return AppColors.sportsColor;
-      case 'Work': return AppColors.workColor;
-      case 'Magic': return AppColors.magicColor;
-      default: return AppColors.doraemonBlue;
-    }
-  }
+  Color _getCategoryColor(String category) => CategoryHelper.getCategoryColor(category);
 
-  IconData _getCategoryIcon(String category) {
-    switch (category) {
-      case 'All': return Icons.category;
-      case 'Animal': return Icons.pets;
-      case 'Nature': return Icons.park;
-      case 'Weather': return Icons.wb_sunny;
-      case 'Human': return Icons.person;
-      case 'Emotions': return Icons.sentiment_satisfied;
-      case 'Object': return Icons.category_outlined;
-      case 'Food': return Icons.restaurant;
-      case 'Vehicle': return Icons.directions_car;
-      case 'Music': return Icons.music_note;
-      case 'Technology': return Icons.computer;
-      case 'Sports': return Icons.sports_soccer;
-      case 'Work': return Icons.work;
-      case 'Magic': return Icons.auto_awesome;
-      default: return Icons.category;
-    }
-  }
+  IconData _getCategoryIcon(String category) => CategoryHelper.getCategoryIcon(category);
 
   void _showSortOptions(BuildContext context, OnomatopoeiaProvider provider) {
     final sortOptions = [
@@ -205,6 +163,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final provider = Provider.of<OnomatopoeiaProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
     final topPadding = MediaQuery.of(context).padding.top;
 
     return Scaffold(
@@ -222,7 +181,7 @@ class _HomePageState extends State<HomePage> {
                     elevation: 0,
                     backgroundColor: AppColors.doraemonBlue,
                     title: innerBoxIsScrolled 
-                      ? const Text('Home', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)) 
+                      ? Text(l10n.home, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)) 
                       : null,
                     flexibleSpace: FlexibleSpaceBar(
                       background: Container(
@@ -245,7 +204,7 @@ class _HomePageState extends State<HomePage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'Welcome back,', 
+                                      l10n.welcomeBack,
                                       style: AppTextStyles.bodyLarge.copyWith(
                                         color: AppColors.withOpacity(Colors.white, 0.8), 
                                         fontSize: 14,
@@ -277,7 +236,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
                 body: CustomScrollView(
-                  controller: _scrollController,
                   slivers: [
                     SliverToBoxAdapter(
                       child: Padding(
@@ -351,6 +309,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildQuickStats(BuildContext context, Map<String, dynamic> stats) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -367,9 +326,9 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _buildStatItem(context: context, value: '${stats['level']}', label: 'Level', color: Colors.amber, icon: Icons.star),
-          _buildStatItem(context: context, value: '${stats['learnedWords']}', label: 'Words', color: AppColors.doraemonBlue, icon: Icons.book),
-          _buildStatItem(context: context, value: '${stats['streak']}', label: 'Days', color: Colors.red, icon: Icons.local_fire_department),
+          _buildStatItem(context: context, value: '${stats['level']}', label: l10n.level, color: Colors.amber, icon: Icons.star),
+          _buildStatItem(context: context, value: '${stats['learnedWords']}', label: l10n.words, color: AppColors.doraemonBlue, icon: Icons.book),
+          _buildStatItem(context: context, value: '${stats['streak']}', label: l10n.days, color: Colors.red, icon: Icons.local_fire_department),
         ],
       ),
     );
@@ -388,10 +347,11 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildCategoriesSection(BuildContext context, OnomatopoeiaProvider provider) {
     if (!_categoriesLoaded) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Categories', style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(l10n.categories, style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
         const SizedBox(height: 16),
         SizedBox(
           height: 110,
@@ -424,7 +384,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: categoryColor.withOpacity(isSelected ? 0.3 : 0.05),
+                          color: categoryColor.withValues(alpha: isSelected ? 0.3 : 0.05),
                           blurRadius: isSelected ? 15 : 5,
                           offset: const Offset(0, 4),
                         ),
@@ -436,7 +396,7 @@ class _HomePageState extends State<HomePage> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.white.withOpacity(0.2) : categoryColor.withOpacity(0.15),
+                            color: isSelected ? Colors.white.withValues(alpha: 0.2) : categoryColor.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -470,11 +430,12 @@ class _HomePageState extends State<HomePage> {
   Widget _buildFeaturedSection(BuildContext context, OnomatopoeiaProvider provider) {
     final featured = provider.onomatopoeiaList.where((item) => item.viewCount > 10).take(3).toList();
     if (featured.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Featured Today', style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(l10n.featuredToday, style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
         const SizedBox(height: 16),
         SizedBox(height: 180, child: PageView.builder(itemCount: featured.length, itemBuilder: (context, i) => FeaturedCard(onomatopoeia: featured[i]))),
         const SizedBox(height: 24),
@@ -483,9 +444,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildResultsHeader(BuildContext context, OnomatopoeiaProvider provider) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
-        Text('${provider.filteredList.length} Results', style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.bold)),
+        Text('${provider.filteredList.length} ${l10n.results}', style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.bold)),
         const Spacer(),
         TextButton.icon(
           onPressed: () => _showSortOptions(context, provider), 

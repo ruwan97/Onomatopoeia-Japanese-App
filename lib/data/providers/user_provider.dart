@@ -96,9 +96,7 @@ class UserProvider extends ChangeNotifier {
 
   void incrementLearnedWords() {
     if (_user != null) {
-      final updatedUser = _user!.copyWith();
-      updatedUser.incrementWordsLearned();
-      _user = updatedUser;
+      _user = _user!.incrementWordsLearned();
       _saveUser();
       notifyListeners();
     }
@@ -124,9 +122,7 @@ class UserProvider extends ChangeNotifier {
 
   void _updateStreak() {
     if (_user != null) {
-      final updatedUser = _user!.copyWith();
-      updatedUser.updateStreak();
-      _user = updatedUser.copyWith(lastLogin: DateTime.now());
+      _user = _user!.updateStreak().copyWith(lastLogin: DateTime.now());
       _saveUser();
     }
   }

@@ -20,37 +20,37 @@ class User {
   final DateTime createdAt;
 
   @HiveField(5)
-  DateTime lastLogin;
+  final DateTime lastLogin;
 
   @HiveField(6)
-  int level;
+  final int level;
 
   @HiveField(7)
-  int experience;
+  final int experience;
 
   @HiveField(8)
-  int totalWordsLearned;
+  final int totalWordsLearned;
 
   @HiveField(9)
-  int totalFavorites;
+  final int totalFavorites;
 
   @HiveField(10)
-  int streakDays;
+  final int streakDays;
 
   @HiveField(11)
-  DateTime lastStudyDate;
+  final DateTime lastStudyDate;
 
   @HiveField(12)
-  Map<String, dynamic> preferences;
+  final Map<String, dynamic> preferences;
 
   @HiveField(13)
-  List<String> achievementIds;
+  final List<String> achievementIds;
 
   @HiveField(14)
-  Map<String, int> categoryProgress;
+  final Map<String, int> categoryProgress;
 
   @HiveField(15)
-  Map<String, dynamic> studyStats;
+  final Map<String, dynamic> studyStats;
 
   User({
     required this.id,
@@ -73,7 +73,7 @@ class User {
         lastLogin = lastLogin ?? DateTime.now(),
         lastStudyDate = lastStudyDate ?? DateTime.now(),
         preferences = preferences ??
-            {
+            const {
               'theme': 'system',
               'notifications': true,
               'sound': true,
@@ -81,9 +81,9 @@ class User {
               'autoPlay': false,
               'difficulty': 'adaptive',
             },
-        achievementIds = achievementIds ?? [],
+        achievementIds = achievementIds ?? const [],
         categoryProgress = categoryProgress ??
-            {
+            const {
               'Animal': 0,
               'Nature': 0,
               'Human': 0,
@@ -94,7 +94,7 @@ class User {
               'Technology': 0,
             },
         studyStats = studyStats ??
-            {
+            const {
               'totalStudyTime': 0,
               'dailyAverage': 0,
               'quizzesCompleted': 0,
@@ -120,31 +120,39 @@ class User {
   }
 
   // Methods
-  void addExperience(int amount) {
-    experience += amount;
-    while (experience >= nextLevelExperience) {
-      level++;
-      experience -= nextLevelExperience;
+  User addExperience(int amount) {
+    int newExp = experience + amount;
+    int newLevel = level;
+    while (newExp >= (newLevel * 1000)) {
+      newExp -= (newLevel * 1000);
+      newLevel++;
     }
+    return copyWith(experience: newExp, level: newLevel);
   }
 
-  void incrementWordsLearned() {
-    totalWordsLearned++;
-    addExperience(10);
+  User incrementWordsLearned() {
+    return addExperience(10).copyWith(
+      totalWordsLearned: totalWordsLearned + 1,
+    );
   }
 
-  void updateStreak() {
+  User updateStreak() {
     final now = DateTime.now();
-    final difference = now.difference(lastStudyDate);
+    final difference = now.difference(lastStudyDate).inDays;
 
-    if (difference.inDays == 1) {
-      streakDays++;
-    } else if (difference.inDays > 1) {
-      streakDays = 1;
+    int newStreak = streakDays;
+    if (difference == 1) {
+      newStreak++;
+    } else if (difference > 1) {
+      newStreak = 1;
     } else if (streakDays == 0) {
-      streakDays = 1;
+      newStreak = 1;
     }
-    lastStudyDate = now;
+
+    return copyWith(
+      streakDays: newStreak,
+      lastStudyDate: now,
+    );
   }
 
   User copyWith({

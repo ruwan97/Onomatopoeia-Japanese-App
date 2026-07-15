@@ -171,6 +171,10 @@ class OnomatopoeiaProvider extends ChangeNotifier {
     return await _repository.getCategories();
   }
 
+  Future<Map<String, String>> getCategoryDescriptions() async {
+    return await _repository.getCategoryDescriptions();
+  }
+
   void sortOnomatopoeia(String sortType) {
     _currentSortType = sortType;
     _applyFilters();

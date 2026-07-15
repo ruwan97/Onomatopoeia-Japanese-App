@@ -1,0 +1,26 @@
+{
+  "appTitle": "Japanese Onomatopoeia",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "home": "Home",
+  "categories": "Categories",
+  "library": "Library",
+  "quiz": "Quiz",
+  "profile": "Profile",
+  "welcomeBack": "Welcome back,",
+  "searchHint": "Search onomatopoeia...",
+  "noResults": "No results found",
+  "clearFilters": "Clear Filters",
+  "featuredToday": "Featured Today",
+  "results": "Results",
+  "level": "Level",
+  "words": "Words",
+  "streak": "Streak",
+  "days": "Days",
+  "favorites": "Favorites",
+  "history": "History",
+  "practice": "Practice",
+  "mastered": "Mastered",
+  "learningProgress": "Learning Progress"
+}

@@ -51,28 +51,28 @@ class Onomatopoeia extends Equatable {
   final List<String> tags;
 
   @HiveField(15)
-  bool isFavorite;
+  final bool isFavorite;
 
   @HiveField(16)
-  int viewCount;
+  final int viewCount;
 
   @HiveField(17)
   final String addedDate;
 
   @HiveField(18)
-  int masteryLevel;
+  final int masteryLevel;
 
   @HiveField(19)
-  int quizAttempts;
+  final int quizAttempts;
 
   @HiveField(20)
-  int correctAnswers;
+  final int correctAnswers;
 
   @HiveField(21)
   final List<Map<String, dynamic>> relatedMedia;
 
   @HiveField(22)
-  int practiceCount;
+  final int practiceCount;
 
   Onomatopoeia({
     required this.id,

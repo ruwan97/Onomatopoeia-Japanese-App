@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import 'package:onomatopoeia_app/core/themes/app_theme.dart';
 import 'package:onomatopoeia_app/core/themes/theme_provider.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
@@ -26,14 +27,12 @@ class OnomatopoeiaApp extends StatelessWidget {
           themeMode: themeProvider.themeMode,
           locale: userProvider.locale,
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('en'),
-            Locale('ja'),
-          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const MainNavigationScreen(),
         );
       },

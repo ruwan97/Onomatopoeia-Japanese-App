@@ -4,6 +4,7 @@ import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class LanguageSettingsPage extends StatefulWidget {
   const LanguageSettingsPage({super.key});
@@ -35,9 +36,13 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
     Provider.of<UserProvider>(context, listen: false)
         .updatePreference('language', languageCode);
         
+    final langName = languageCode == 'system' 
+        ? 'System Default' 
+        : (languageCode == 'en' ? 'English' : '日本語');
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Language preference updated to ${languages.firstWhere((l) => l['code'] == languageCode)['name']}'),
+        content: Text('Language updated to $langName'),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
@@ -47,17 +52,24 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
   @override
   Widget build(BuildContext context) {
     const doraemonBlue = AppColors.doraemonBlue;
+    final l10n = AppLocalizations.of(context)!;
+
+    final List<Map<String, String>> localizedLanguages = [
+      {'code': 'system', 'name': 'System Default', 'native': 'Follow device settings'},
+      {'code': 'en', 'name': 'English', 'native': 'English'},
+      {'code': 'ja', 'name': 'Japanese', 'native': '日本語'},
+    ];
 
     return Scaffold(
-      appBar: const AppBarCustom(
-        title: 'Language Settings',
+      appBar: AppBarCustom(
+        title: l10n.profile, // Or add a specific "Language" key to arb
         showBackButton: true,
       ),
       body: ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        itemCount: languages.length,
+        itemCount: localizedLanguages.length,
         itemBuilder: (context, index) {
-          final language = languages[index];
+          final language = localizedLanguages[index];
           final isSelected = _selectedLanguage == language['code'];
 
           return Card(
@@ -70,7 +82,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: isSelected ? doraemonBlue : doraemonBlue.withOpacity(0.1),
+                  color: isSelected ? doraemonBlue : doraemonBlue.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Center(

@@ -7,6 +7,8 @@ import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart
 import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.dart';
 import 'package:onomatopoeia_app/presentation/pages/category_detail_page.dart';
 
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+
 class CategoryPage extends StatefulWidget {
   const CategoryPage({super.key});
 
@@ -24,103 +26,27 @@ class _CategoryPageState extends State<CategoryPage> {
     _loadCategories();
   }
 
-  void _loadCategories() {
-    _categories = [
-      CategoryModel(
-        id: 'animal',
-        name: 'Animal',
-        icon: Icons.pets,
-        color: AppColors.animalColor,
-        description: 'Sounds made by animals including pets, wildlife, and insects',
-      ),
-      CategoryModel(
-        id: 'nature',
-        name: 'Nature',
-        icon: Icons.park,
-        color: AppColors.natureColor,
-        description: 'Natural environmental sounds from weather, water, and plants',
-      ),
-      CategoryModel(
-        id: 'weather',
-        name: 'Weather',
-        icon: Icons.wb_sunny,
-        color: AppColors.weatherColor,
-        description: 'Atmospheric and meteorological sound phenomena',
-      ),
-      CategoryModel(
-        id: 'human',
-        name: 'Human',
-        icon: Icons.person,
-        color: AppColors.humanColor,
-        description: 'Sounds related to human emotions, speech, and body functions',
-      ),
-      CategoryModel(
-        id: 'emotions',
-        name: 'Emotions',
-        icon: Icons.sentiment_satisfied,
-        color: AppColors.emotionColor,
-        description: 'Descriptive states expressing feelings and psychological conditions',
-      ),
-      CategoryModel(
-        id: 'object',
-        name: 'Object',
-        icon: Icons.category,
-        color: AppColors.objectColor,
-        description: 'Sounds produced by man-made objects and mechanical devices',
-      ),
-      CategoryModel(
-        id: 'food',
-        name: 'Food',
-        icon: Icons.restaurant,
-        color: AppColors.foodColor,
-        description: 'Sounds related to eating, drinking, cooking, and food textures',
-      ),
-      CategoryModel(
-        id: 'vehicle',
-        name: 'Vehicle',
-        icon: Icons.directions_car,
-        color: AppColors.vehicleColor,
-        description: 'Transportation and vehicle-related sounds',
-      ),
-      CategoryModel(
-        id: 'music',
-        name: 'Music',
-        icon: Icons.music_note,
-        color: AppColors.musicColor,
-        description: 'Musical instrument sounds and performance-related onomatopoeia',
-      ),
-      CategoryModel(
-        id: 'technology',
-        name: 'Technology',
-        icon: Icons.computer,
-        color: AppColors.technologyColor,
-        description: 'Modern technology and electronic device sounds',
-      ),
-      CategoryModel(
-        id: 'sports',
-        name: 'Sports',
-        icon: Icons.sports_soccer,
-        color: AppColors.sportsColor,
-        description: 'Sounds from athletic activities and sports events',
-      ),
-      CategoryModel(
-        id: 'work',
-        name: 'Work',
-        icon: Icons.work,
-        color: AppColors.workColor,
-        description: 'Office, construction, and professional environment sounds',
-      ),
-      CategoryModel(
-        id: 'magic',
-        name: 'Magic',
-        icon: Icons.auto_awesome,
-        color: AppColors.magicColor,
-        description: 'Fantasy, magical, and supernatural sound effects',
-      ),
-    ];
+  Future<void> _loadCategories() async {
+    final provider = Provider.of<OnomatopoeiaProvider>(context, listen: false);
+    final categoryNames = await provider.getCategories();
 
-    _isLoading = false;
-    setState(() {});
+    // Remove 'All' from the category page list
+    categoryNames.remove('All');
+
+    final descriptions = await provider.getCategoryDescriptions();
+
+    if (mounted) {
+      setState(() {
+        _categories = categoryNames.map((name) => CategoryModel(
+          id: name.toLowerCase(),
+          name: name,
+          icon: CategoryHelper.getCategoryIcon(name),
+          color: CategoryHelper.getCategoryColor(name),
+          description: descriptions[name] ?? '',
+        )).toList();
+        _isLoading = false;
+      });
+    }
   }
 
   @override
