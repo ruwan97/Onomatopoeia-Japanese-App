@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class SearchBarWidget extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
 
@@ -35,6 +37,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       height: 48, // Fixed height
       child: Material(
@@ -54,8 +57,8 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
-                  decoration: const InputDecoration(
-                    hintText: 'Search onomatopoeia...',
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                     isDense: true,

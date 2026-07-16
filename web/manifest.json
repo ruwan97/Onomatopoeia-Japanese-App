@@ -1,6 +1,6 @@
 {
-    "name": "onomatopoeia_app",
-    "short_name": "onomatopoeia_app",
+    "name": "Onomatopoeia",
+    "short_name": "Onomatopoeia",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

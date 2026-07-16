@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class FeaturedCard extends StatelessWidget {
   final Onomatopoeia onomatopoeia;
@@ -20,6 +23,7 @@ class FeaturedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categoryColor = _getCategoryColor(onomatopoeia.category);
+    final l10n = AppLocalizations.of(context)!;
 
     return Card(
       elevation: 4,
@@ -36,8 +40,8 @@ class FeaturedCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.alphaBlend(categoryColor.withAlpha(26), Colors.transparent), // 10% opacity: 255 * 0.1 = 25.5 ≈ 26
-                Color.alphaBlend(categoryColor.withAlpha(77), Colors.transparent), // 30% opacity: 255 * 0.3 = 76.5 ≈ 77
+                Color.alphaBlend(categoryColor.withValues(alpha: 0.1), Colors.transparent),
+                Color.alphaBlend(categoryColor.withValues(alpha: 0.3), Colors.transparent),
               ],
             ),
           ),
@@ -76,7 +80,7 @@ class FeaturedCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          onomatopoeia.category,
+                          CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n),
                           style: AppTextStyles.buttonSmall.copyWith(
                             color: Colors.white,
                           ),
@@ -101,7 +105,7 @@ class FeaturedCard extends StatelessWidget {
                     Text(
                       onomatopoeia.romaji,
                       style: AppTextStyles.bodyLarge.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface.withAlpha(179), // 70% opacity: 255 * 0.7 = 178.5 ≈ 179
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -132,7 +136,7 @@ class FeaturedCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Example:',
+                            '${l10n.example}:',
                             style: AppTextStyles.caption.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.bold,
@@ -173,7 +177,7 @@ class FeaturedCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Level ${onomatopoeia.difficulty}',
+                                '${l10n.level} ${onomatopoeia.difficulty}',
                                 style: AppTextStyles.buttonSmall.copyWith(
                                   color: _getDifficultyColor(onomatopoeia.difficulty),
                                 ),
@@ -190,13 +194,13 @@ class FeaturedCard extends StatelessWidget {
                             Icon(
                               Icons.visibility,
                               size: 16,
-                              color: Theme.of(context).colorScheme.onSurface.withAlpha(153), // 60% opacity: 255 * 0.6 = 153
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${onomatopoeia.viewCount}',
                               style: AppTextStyles.caption.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withAlpha(153), // 60% opacity
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                               ),
                             ),
                           ],
@@ -221,7 +225,7 @@ class FeaturedCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withAlpha(26), // 10% opacity: 255 * 0.1 = 25.5 ≈ 26
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),

@@ -5,15 +5,18 @@ import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 import 'package:onomatopoeia_app/presentation/animations/fade_animation.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class QuizMenuPage extends StatelessWidget {
   const QuizMenuPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: const AppBarCustom(
-        title: 'Challenge Center',
+      appBar: AppBarCustom(
+        title: l10n.challengeCenter,
         showBackButton: false,
       ),
       body: SingleChildScrollView(
@@ -27,7 +30,7 @@ class QuizMenuPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Ready to test your knowledge?',
+                    l10n.readyToTest,
                     style: AppTextStyles.headlineMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.doraemonDarkBlue,
@@ -35,7 +38,7 @@ class QuizMenuPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Choose a mode and start mastering Japanese onomatopoeia!',
+                    l10n.chooseMode,
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: Colors.grey.shade600,
                     ),
@@ -47,8 +50,8 @@ class QuizMenuPage extends StatelessWidget {
             
             _buildModeCard(
               context,
-              title: 'Quick Blitz',
-              subtitle: '10 random words to keep you sharp',
+              title: l10n.quickBlitz,
+              subtitle: l10n.quickBlitzSubtitle,
               icon: Icons.bolt_rounded,
               colors: [const Color(0xFFFF9800), const Color(0xFFFFC107)],
               delay: 200,
@@ -57,8 +60,8 @@ class QuizMenuPage extends StatelessWidget {
             
             _buildModeCard(
               context,
-              title: 'Category Master',
-              subtitle: 'Focus on specific word groups',
+              title: l10n.categoryMaster,
+              subtitle: l10n.categoryMasterSubtitle,
               icon: Icons.category_rounded,
               colors: [const Color(0xFF2196F3), const Color(0xFF00BCD4)],
               delay: 300,
@@ -67,8 +70,8 @@ class QuizMenuPage extends StatelessWidget {
             
             _buildModeCard(
               context,
-              title: 'Level Up',
-              subtitle: 'Challenge yourself by difficulty',
+              title: l10n.levelUp,
+              subtitle: l10n.levelUpSubtitle,
               icon: Icons.trending_up_rounded,
               colors: [const Color(0xFF4CAF50), const Color(0xFF8BC34A)],
               delay: 400,
@@ -77,8 +80,8 @@ class QuizMenuPage extends StatelessWidget {
             
             _buildModeCard(
               context,
-              title: 'Mixed Chaos',
-              subtitle: 'The ultimate onomatopoeia test',
+              title: l10n.mixedChaos,
+              subtitle: l10n.mixedChaosSubtitle,
               icon: Icons.shuffle_rounded,
               colors: [const Color(0xFF9C27B0), const Color(0xFFE91E63)],
               delay: 500,
@@ -107,7 +110,7 @@ class QuizMenuPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: colors[0].withOpacity(0.3),
+              color: colors[0].withValues(alpha: 0.3),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -133,7 +136,7 @@ class QuizMenuPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(icon, color: Colors.white, size: 32),
@@ -155,7 +158,7 @@ class QuizMenuPage extends StatelessWidget {
                         Text(
                           subtitle,
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
@@ -173,12 +176,13 @@ class QuizMenuPage extends StatelessWidget {
 
   void _showCategoryDialog(BuildContext context) {
     final categories = ['Animal', 'Nature', 'Human', 'Emotions', 'Object', 'Food', 'Vehicle', 'Music', 'Technology', 'Sports', 'Work', 'Magic'];
+    final l10n = AppLocalizations.of(context)!;
     
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: const Text('Select a Topic', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.selectTopic, style: const TextStyle(fontWeight: FontWeight.bold)),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.separated(
@@ -188,7 +192,7 @@ class QuizMenuPage extends StatelessWidget {
             itemBuilder: (context, index) {
               final cat = categories[index];
               return ListTile(
-                leading: Icon(Icons.label_important_outline_rounded, color: AppColors.doraemonBlue),
+                leading: const Icon(Icons.label_important_outline_rounded, color: AppColors.doraemonBlue),
                 title: Text(cat, style: const TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(context);
@@ -203,25 +207,26 @@ class QuizMenuPage extends StatelessWidget {
   }
 
   void _showDifficultyDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final levels = [
-      {'val': 1, 'name': 'Beginner', 'color': Colors.green},
-      {'val': 2, 'name': 'Elementary', 'color': Colors.lightGreen},
-      {'val': 3, 'name': 'Intermediate', 'color': Colors.amber},
-      {'val': 4, 'name': 'Advanced', 'color': Colors.orange},
-      {'val': 5, 'name': 'Expert', 'color': Colors.red},
+      {'val': 1, 'name': l10n.beginner, 'color': Colors.green},
+      {'val': 2, 'name': l10n.elementary, 'color': Colors.lightGreen},
+      {'val': 3, 'name': l10n.intermediate, 'color': Colors.amber},
+      {'val': 4, 'name': l10n.advanced, 'color': Colors.orange},
+      {'val': 5, 'name': l10n.expert, 'color': Colors.red},
     ];
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: const Text('Challenge Level', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.challengeLevel, style: const TextStyle(fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: levels.map((lvl) => ListTile(
             leading: Icon(Icons.stars_rounded, color: lvl['color'] as Color),
             title: Text(lvl['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-            trailing: Text('Lv ${lvl['val']}', style: TextStyle(color: Colors.grey.shade500)),
+            trailing: Text('${l10n.level} ${lvl['val']}', style: TextStyle(color: Colors.grey.shade500)),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (context) => QuizPage(difficulty: lvl['val'] as int)));

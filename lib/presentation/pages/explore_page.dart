@@ -7,6 +7,10 @@ import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart
 import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.dart';
 import '../../data/models/onomatopoeia_model.dart';
 
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+import 'details_page.dart';
+
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
 
@@ -17,18 +21,11 @@ class ExplorePage extends StatefulWidget {
 class _ExplorePageState extends State<ExplorePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final List<String> _categories = [
-    'All',
-    'Popular',
-    'New',
-    'Difficult',
-    'Easy'
-  ];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _categories.length, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -40,16 +37,25 @@ class _ExplorePageState extends State<ExplorePage>
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<OnomatopoeiaProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    final categories = [
+      l10n.all,
+      l10n.popular,
+      l10n.newest,
+      l10n.difficult,
+      l10n.easy
+    ];
 
     return Scaffold(
       appBar: AppBarCustom(
-        title: 'Explore',
+        title: l10n.explore,
         showBackButton: false,
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_alt),
             onPressed: () {
-              _showFilterDialog(context, provider);
+              _showFilterDialog(context, provider, l10n);
             },
           ),
         ],
@@ -72,7 +78,7 @@ class _ExplorePageState extends State<ExplorePage>
                   ),
                   child: TabBar(
                     controller: _tabController,
-                    tabs: _categories
+                    tabs: categories
                         .map((category) => Tab(text: category))
                         .toList(),
                     labelColor: AppColors.doraemonBlue,
@@ -91,9 +97,13 @@ class _ExplorePageState extends State<ExplorePage>
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
-                    children: _categories.map((category) {
-                      return _buildCategoryView(category, provider);
-                    }).toList(),
+                    children: [
+                      _buildCategoryView('All', provider, l10n),
+                      _buildCategoryView('Popular', provider, l10n),
+                      _buildCategoryView('New', provider, l10n),
+                      _buildCategoryView('Difficult', provider, l10n),
+                      _buildCategoryView('Easy', provider, l10n),
+                    ],
                   ),
                 ),
               ],
@@ -101,7 +111,7 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
-  Widget _buildCategoryView(String category, OnomatopoeiaProvider provider) {
+  Widget _buildCategoryView(String category, OnomatopoeiaProvider provider, AppLocalizations l10n) {
     List<Onomatopoeia> items = [];
 
     switch (category) {
@@ -143,7 +153,7 @@ class _ExplorePageState extends State<ExplorePage>
             ),
             const SizedBox(height: 16),
             Text(
-              'No items found',
+              l10n.noItemsFound,
               style: AppTextStyles.headlineSmall.copyWith(
                 color: Theme.of(context)
                     .colorScheme
@@ -166,12 +176,12 @@ class _ExplorePageState extends State<ExplorePage>
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
-        return _buildExploreCard(items[index]);
+        return _buildExploreCard(items[index], l10n);
       },
     );
   }
 
-  Widget _buildExploreCard(Onomatopoeia item) {
+  Widget _buildExploreCard(Onomatopoeia item, AppLocalizations l10n) {
     final categoryColor = _getCategoryColor(item.category);
 
     return GestureDetector(
@@ -216,7 +226,7 @@ class _ExplorePageState extends State<ExplorePage>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      item.category,
+                      CategoryHelper.getLocalizedCategoryName(item.category, l10n),
                       style: AppTextStyles.buttonSmall
                           .copyWith(color: Colors.white),
                     ),
@@ -309,13 +319,12 @@ class _ExplorePageState extends State<ExplorePage>
   }
 
   void _navigateToDetails(Onomatopoeia item) {
-    // TODO: Import DetailsPage and navigate
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(
-    //     builder: (context) => DetailsPage(onomatopoeiaId: item.id),
-    //   ),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailsPage(onomatopoeiaId: item.id),
+      ),
+    );
   }
 
   Color _getCategoryColor(String category) {
@@ -341,25 +350,25 @@ class _ExplorePageState extends State<ExplorePage>
     }
   }
 
-  void _showFilterDialog(BuildContext context, OnomatopoeiaProvider provider) {
+  void _showFilterDialog(BuildContext context, OnomatopoeiaProvider provider, AppLocalizations l10n) {
     Map<String, bool> difficultyFilters = {
-      'All Levels': true,
-      'Beginner (1-2)': false,
-      'Intermediate (3)': false,
-      'Advanced (4-5)': false,
+      l10n.allLevels: true,
+      l10n.beginnerLevel: false,
+      l10n.intermediateLevel: false,
+      l10n.advancedLevel: false,
     };
 
     Map<String, bool> soundTypeFilters = {
-      'All Types': true,
-      'Giongo (Sound)': false,
-      'Gitaigo (State)': false,
+      l10n.allTypes: true,
+      l10n.giongo: false,
+      l10n.gitaigo: false,
     };
 
     Map<String, bool> sortByFilters = {
-      'Default': true,
-      'Popularity': false,
-      'Recently Added': false,
-      'Alphabetical': false,
+      l10n.defaultSort: true,
+      l10n.popularityDesc: false,
+      l10n.newest: false,
+      l10n.alphabetical: false,
     };
 
     showDialog(
@@ -368,24 +377,24 @@ class _ExplorePageState extends State<ExplorePage>
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Filter Options'),
+              title: Text(l10n.filterOptions),
               content: SizedBox(
                 width: double.maxFinite,
                 child: ListView(
                   shrinkWrap: true,
                   children: [
                     _buildFilterSection(
-                      'Difficulty',
+                      l10n.difficulty,
                       difficultyFilters,
                       (entry) {
                         setState(() {
                           if (entry.value == true &&
-                              entry.key != 'All Levels') {
-                            difficultyFilters['All Levels'] = false;
-                          } else if (entry.key == 'All Levels' &&
+                              entry.key != l10n.allLevels) {
+                            difficultyFilters[l10n.allLevels] = false;
+                          } else if (entry.key == l10n.allLevels &&
                               entry.value == true) {
                             difficultyFilters.forEach((key, _) {
-                              difficultyFilters[key] = key == 'All Levels';
+                              difficultyFilters[key] = key == l10n.allLevels;
                             });
                           }
                           difficultyFilters[entry.key] = entry.value ?? false;
@@ -394,16 +403,16 @@ class _ExplorePageState extends State<ExplorePage>
                     ),
                     const SizedBox(height: 16),
                     _buildFilterSection(
-                      'Sound Type',
+                      l10n.type,
                       soundTypeFilters,
                       (entry) {
                         setState(() {
-                          if (entry.value == true && entry.key != 'All Types') {
-                            soundTypeFilters['All Types'] = false;
-                          } else if (entry.key == 'All Types' &&
+                          if (entry.value == true && entry.key != l10n.allTypes) {
+                            soundTypeFilters[l10n.allTypes] = false;
+                          } else if (entry.key == l10n.allTypes &&
                               entry.value == true) {
                             soundTypeFilters.forEach((key, _) {
-                              soundTypeFilters[key] = key == 'All Types';
+                              soundTypeFilters[key] = key == l10n.allTypes;
                             });
                           }
                           soundTypeFilters[entry.key] = entry.value ?? false;
@@ -412,7 +421,7 @@ class _ExplorePageState extends State<ExplorePage>
                     ),
                     const SizedBox(height: 16),
                     _buildFilterSection(
-                      'Sort By',
+                      l10n.sortBy,
                       sortByFilters,
                       (entry) {
                         setState(() {
@@ -430,7 +439,7 @@ class _ExplorePageState extends State<ExplorePage>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -439,10 +448,11 @@ class _ExplorePageState extends State<ExplorePage>
                       soundTypeFilters,
                       sortByFilters,
                       provider,
+                      l10n,
                     );
                     Navigator.pop(context);
                   },
-                  child: const Text('Apply'),
+                  child: Text(l10n.apply),
                 ),
               ],
             );
@@ -488,51 +498,52 @@ class _ExplorePageState extends State<ExplorePage>
     Map<String, bool> soundTypeFilters,
     Map<String, bool> sortByFilters,
     OnomatopoeiaProvider provider,
+    AppLocalizations l10n,
   ) {
     // Apply difficulty filter
     List<int> selectedDifficulties = [];
-    if (difficultyFilters['Beginner (1-2)'] == true) {
+    if (difficultyFilters[l10n.beginnerLevel] == true) {
       selectedDifficulties.addAll([1, 2]);
     }
-    if (difficultyFilters['Intermediate (3)'] == true) {
+    if (difficultyFilters[l10n.intermediateLevel] == true) {
       selectedDifficulties.add(3);
     }
-    if (difficultyFilters['Advanced (4-5)'] == true) {
+    if (difficultyFilters[l10n.advancedLevel] == true) {
       selectedDifficulties.addAll([4, 5]);
     }
 
     // Apply sound type filter
     List<String> selectedSoundTypes = [];
-    if (soundTypeFilters['Giongo (Sound)'] == true) {
+    if (soundTypeFilters[l10n.giongo] == true) {
       selectedSoundTypes.add('giongo');
     }
-    if (soundTypeFilters['Gitaigo (State)'] == true) {
+    if (soundTypeFilters[l10n.gitaigo] == true) {
       selectedSoundTypes.add('gitaigo');
     }
 
     // Apply sort
     String sortType = 'default';
-    if (sortByFilters['Popularity'] == true) {
+    if (sortByFilters[l10n.popularityDesc] == true) {
       sortType = 'popularity_desc';
-    } else if (sortByFilters['Recently Added'] == true) {
+    } else if (sortByFilters[l10n.newest] == true) {
       sortType = 'date_desc';
-    } else if (sortByFilters['Alphabetical'] == true) {
+    } else if (sortByFilters[l10n.alphabetical] == true) {
       sortType = 'japanese_asc';
     }
 
     // Apply filters to provider
     provider.applyFilters(
       difficulties:
-          difficultyFilters['All Levels'] == true ? [] : selectedDifficulties,
+          difficultyFilters[l10n.allLevels] == true ? [] : selectedDifficulties,
       soundTypes:
-          soundTypeFilters['All Types'] == true ? [] : selectedSoundTypes,
+          soundTypeFilters[l10n.allTypes] == true ? [] : selectedSoundTypes,
       sortType: sortType,
     );
 
     // Show success message
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Filters applied successfully'),
+        content: Text(l10n.filtersApplied),
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
     );

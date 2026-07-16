@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -12,39 +13,35 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return NavigationBar(
       selectedIndex: currentIndex,
       onDestinationSelected: onTabSelected,
-      destinations: const [
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Home',
-        ),
-        // NavigationDestination(
-        //   icon: Icon(Icons.explore_outlined),
-        //   selectedIcon: Icon(Icons.explore),
-        //   label: 'Explore',
-        // ),
-        NavigationDestination(
-          icon: Icon(Icons.category_outlined),
-          selectedIcon: Icon(Icons.category),
-          label: 'Categories',
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home),
+          label: l10n.home,
         ),
         NavigationDestination(
-          icon: Icon(Icons.library_books_outlined),
-          selectedIcon: Icon(Icons.library_books),
-          label: 'Library',
+          icon: const Icon(Icons.category_outlined),
+          selectedIcon: const Icon(Icons.category),
+          label: l10n.categories,
         ),
         NavigationDestination(
-          icon: Icon(Icons.quiz_outlined),
-          selectedIcon: Icon(Icons.quiz),
-          label: 'Quiz',
+          icon: const Icon(Icons.library_books_outlined),
+          selectedIcon: const Icon(Icons.library_books),
+          label: l10n.library,
         ),
         NavigationDestination(
-          icon: Icon(Icons.person_outlined),
-          selectedIcon: Icon(Icons.person),
-          label: 'Profile',
+          icon: const Icon(Icons.quiz_outlined),
+          selectedIcon: const Icon(Icons.quiz),
+          label: l10n.quiz,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.person_outlined),
+          selectedIcon: const Icon(Icons.person),
+          label: l10n.profile,
         ),
       ],
     );

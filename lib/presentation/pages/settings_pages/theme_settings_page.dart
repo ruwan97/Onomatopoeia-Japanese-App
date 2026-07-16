@@ -5,16 +5,19 @@ import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class ThemeSettingsPage extends StatelessWidget {
   const ThemeSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: const AppBarCustom(
-        title: 'Theme Settings',
+      appBar: AppBarCustom(
+        title: l10n.themeSettings,
         showBackButton: true,
       ),
       body: ListView(
@@ -22,8 +25,8 @@ class ThemeSettingsPage extends StatelessWidget {
         children: [
           _buildThemeOption(
             context,
-            title: 'System Default',
-            subtitle: 'Follow device settings',
+            title: l10n.systemDefault,
+            subtitle: l10n.followDeviceSettings,
             icon: Icons.brightness_auto,
             mode: ThemeMode.system,
             currentMode: themeProvider.themeMode,
@@ -32,8 +35,8 @@ class ThemeSettingsPage extends StatelessWidget {
           const SizedBox(height: 12),
           _buildThemeOption(
             context,
-            title: 'Light Mode',
-            subtitle: 'Classic bright look',
+            title: l10n.lightMode,
+            subtitle: l10n.classicBrightLook,
             icon: Icons.light_mode,
             mode: ThemeMode.light,
             currentMode: themeProvider.themeMode,
@@ -42,8 +45,8 @@ class ThemeSettingsPage extends StatelessWidget {
           const SizedBox(height: 12),
           _buildThemeOption(
             context,
-            title: 'Dark Mode',
-            subtitle: 'Easy on the eyes',
+            title: l10n.darkMode,
+            subtitle: l10n.easyOnTheEyes,
             icon: Icons.dark_mode,
             mode: ThemeMode.dark,
             currentMode: themeProvider.themeMode,

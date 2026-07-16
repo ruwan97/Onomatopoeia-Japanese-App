@@ -4,7 +4,11 @@ import 'package:like_button/like_button.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
+import 'package:onomatopoeia_app/presentation/pages/onomatopoeia_details_page.dart';
 import 'package:onomatopoeia_app/presentation/widgets/onomatopoeia/audio_player_widget.dart';
+
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class OnomatopoeiaCard extends StatelessWidget {
   final Onomatopoeia onomatopoeia;
@@ -16,24 +20,25 @@ class OnomatopoeiaCard extends StatelessWidget {
 
   // Helper method to get color with opacity
   Color _getColorWithOpacity(Color color, double opacity) {
-    return Color.fromARGB(
-      ((color.a * 255.0) * opacity).round().clamp(0, 255),
-      (color.r * 255.0).round().clamp(0, 255),
-      (color.g * 255.0).round().clamp(0, 255),
-      (color.b * 255.0).round().clamp(0, 255),
-    );
+    return color.withValues(alpha: opacity);
   }
 
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onSurfaceColor = Theme.of(context).colorScheme.onSurface;
+    final l10n = AppLocalizations.of(context)!;
 
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          // Navigate to details
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => OnomatopoeiaDetailsPage(onomatopoeia: onomatopoeia),
+            ),
+          );
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -111,7 +116,7 @@ class OnomatopoeiaCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Example:',
+                      '${l10n.example}:',
                       style: AppTextStyles.bodySmall.copyWith(
                         fontWeight: FontWeight.bold,
                         color: primaryColor,
@@ -157,7 +162,7 @@ class OnomatopoeiaCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      onomatopoeia.category,
+                      CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n),
                       style: AppTextStyles.buttonSmall.copyWith(
                         color: primaryColor,
                       ),
@@ -187,7 +192,7 @@ class OnomatopoeiaCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Lv. ${onomatopoeia.difficulty}',
+                          '${l10n.level} ${onomatopoeia.difficulty}',
                           style: AppTextStyles.buttonSmall.copyWith(
                             color: _getDifficultyColor(onomatopoeia.difficulty),
                           ),

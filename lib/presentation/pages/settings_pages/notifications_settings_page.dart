@@ -4,6 +4,8 @@ import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class NotificationsSettingsPage extends StatefulWidget {
   const NotificationsSettingsPage({super.key});
 
@@ -32,9 +34,10 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const AppBarCustom(
-        title: 'Notification Settings',
+      appBar: AppBarCustom(
+        title: l10n.notificationSettings,
         showBackButton: true,
       ),
       body: SingleChildScrollView(
@@ -43,52 +46,52 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Push Notifications',
+              l10n.pushNotifications,
               style: AppTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose what notifications you want to receive',
+              l10n.notificationsDesc,
               style: AppTextStyles.bodyMedium.copyWith(
                 color: Colors.grey[600],
               ),
             ),
             const SizedBox(height: 16),
             _buildNotificationSetting(
-              title: 'Daily Reminders',
-              subtitle: 'Remind you to study every day',
+              title: l10n.dailyReminders,
+              subtitle: l10n.dailyRemindersDesc,
               value: _preferences['notifications'] ?? true,
               onChanged: (value) => _updatePreference('notifications', value),
             ),
             const SizedBox(height: 8),
             _buildNotificationSetting(
-              title: 'Study Progress',
-              subtitle: 'Updates on your learning progress',
+              title: l10n.progressNotifications,
+              subtitle: l10n.progressNotificationsDesc,
               value: _preferences['progressNotifications'] ?? true,
               onChanged: (value) =>
                   _updatePreference('progressNotifications', value),
             ),
             const SizedBox(height: 8),
             _buildNotificationSetting(
-              title: 'Achievements',
-              subtitle: 'When you earn new achievements',
+              title: l10n.achievementNotifications,
+              subtitle: l10n.achievementNotificationsDesc,
               value: _preferences['achievementNotifications'] ?? true,
               onChanged: (value) =>
                   _updatePreference('achievementNotifications', value),
             ),
             const SizedBox(height: 8),
             _buildNotificationSetting(
-              title: 'App Updates',
-              subtitle: 'New features and improvements',
+              title: l10n.updateNotifications,
+              subtitle: l10n.updateNotificationsDesc,
               value: _preferences['updateNotifications'] ?? true,
               onChanged: (value) =>
                   _updatePreference('updateNotifications', value),
             ),
             const SizedBox(height: 32),
             Text(
-              'Notification Schedule',
+              l10n.notificationSchedule,
               style: AppTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -97,8 +100,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.access_time),
-                title: const Text('Reminder Time'),
-                subtitle: const Text('Set daily reminder time'),
+                title: Text(l10n.reminderTime),
+                subtitle: Text(l10n.setReminderTime),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   _selectReminderTime(context);
@@ -109,11 +112,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.calendar_today),
-                title: const Text('Days of Week'),
-                subtitle: const Text('Select days for reminders'),
+                title: Text(l10n.daysOfWeek),
+                subtitle: Text(l10n.selectDays),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
-                  _selectDaysOfWeek(context);
+                  _selectDaysOfWeek(context, l10n);
                 },
               ),
             ),
@@ -155,29 +158,29 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     }
   }
 
-  void _selectDaysOfWeek(BuildContext context) {
+  void _selectDaysOfWeek(BuildContext context, AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (context) {
         final selectedDays = List<bool>.filled(7, false);
         return AlertDialog(
-          title: const Text('Select Days'),
+          title: Text(l10n.selectDays),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDayCheckbox('Monday', 0, selectedDays),
-              _buildDayCheckbox('Tuesday', 1, selectedDays),
-              _buildDayCheckbox('Wednesday', 2, selectedDays),
-              _buildDayCheckbox('Thursday', 3, selectedDays),
-              _buildDayCheckbox('Friday', 4, selectedDays),
-              _buildDayCheckbox('Saturday', 5, selectedDays),
-              _buildDayCheckbox('Sunday', 6, selectedDays),
+              _buildDayCheckbox(l10n.monday, 0, selectedDays),
+              _buildDayCheckbox(l10n.tuesday, 1, selectedDays),
+              _buildDayCheckbox(l10n.wednesday, 2, selectedDays),
+              _buildDayCheckbox(l10n.thursday, 3, selectedDays),
+              _buildDayCheckbox(l10n.friday, 4, selectedDays),
+              _buildDayCheckbox(l10n.saturday, 5, selectedDays),
+              _buildDayCheckbox(l10n.sunday, 6, selectedDays),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -191,7 +194,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 _updatePreference('reminderDays', daysList);
                 Navigator.pop(context);
               },
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ],
         );

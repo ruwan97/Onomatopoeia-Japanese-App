@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class AudioPlayerWidget extends StatefulWidget {
   final String soundPath;
   final Color? color;
@@ -66,24 +68,23 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   }
 
   void _showAudioComingSoonDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.info_outline, color: AppColors.doraemonBlue),
-            SizedBox(width: 12),
-            Text('Coming Soon'),
+            const Icon(Icons.info_outline, color: AppColors.doraemonBlue),
+            const SizedBox(width: 12),
+            Text(l10n.comingSoon),
           ],
         ),
-        content: const Text(
-          'Audio recordings for this word are currently being prepared. They will be available in a future update!',
-        ),
+        content: Text(l10n.audioComingSoonDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
+            child: Text(l10n.gotIt),
           ),
         ],
       ),
@@ -92,9 +93,10 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
-        color: (widget.color ?? AppColors.doraemonBlue).withOpacity(0.1),
+        color: (widget.color ?? AppColors.doraemonBlue).withValues(alpha: 0.1),
         shape: BoxShape.circle,
       ),
       child: IconButton(
@@ -110,7 +112,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                 color: widget.color ?? AppColors.doraemonBlue,
                 size: 28,
               ),
-        tooltip: _isPlaying ? 'Stop' : 'Play sound',
+        tooltip: _isPlaying ? l10n.stopAudio : l10n.listenPronunciation,
       ),
     );
   }

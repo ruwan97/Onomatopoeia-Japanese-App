@@ -11,6 +11,7 @@ import 'package:onomatopoeia_app/presentation/pages/settings_pages/theme_setting
 import 'package:onomatopoeia_app/app.dart';
 import 'package:onomatopoeia_app/services/navigation_service.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import '../../core/themes/app_colors.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -18,9 +19,10 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const AppBarCustom(
-        title: 'Profile',
+      appBar: AppBarCustom(
+        title: l10n.profile,
         showBackButton: false,
       ),
       body: Consumer<UserProvider>(
@@ -57,6 +59,7 @@ class ProfilePage extends StatelessWidget {
     const doraemonLightBlue = AppColors.doraemonLightBlue;
     const doraemonBlue = AppColors.doraemonBlue;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     final Color startColor = isDarkMode
         ? Color.alphaBlend(doraemonLightBlue.withAlpha(204), Colors.transparent)
@@ -148,7 +151,7 @@ class ProfilePage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Level ${userProvider.userLevel}',
+                      '${l10n.level} ${userProvider.userLevel}',
                       style: AppTextStyles.bodySmall.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -195,7 +198,7 @@ class ProfilePage extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
             ),
-            child: const Text('Edit Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(l10n.editProfile, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -204,6 +207,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget _buildStatsSection(BuildContext context, UserProvider userProvider) {
     final stats = userProvider.getUserStats();
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -213,7 +217,7 @@ class ProfilePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 16),
             child: Text(
-              'Learning Statistics',
+              l10n.learningStatistics,
               style: AppTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -228,10 +232,10 @@ class ProfilePage extends StatelessWidget {
             mainAxisSpacing: 12,
             childAspectRatio: 1.8,
             children: [
-              _buildStatCard(context, 'Level', '${stats['level']}', Icons.stars_rounded, Colors.amber),
-              _buildStatCard(context, 'Learned', '${stats['learnedWords']}', Icons.auto_stories_rounded, Colors.blue),
-              _buildStatCard(context, 'Favorites', '${stats['favorites']}', Icons.favorite_rounded, Colors.red),
-              _buildStatCard(context, 'Streak', '${stats['streak']} Days', Icons.local_fire_department_rounded, Colors.orange),
+              _buildStatCard(context, l10n.level, '${stats['level']}', Icons.stars_rounded, Colors.amber),
+              _buildStatCard(context, l10n.mastered, '${stats['learnedWords']}', Icons.auto_stories_rounded, Colors.blue),
+              _buildStatCard(context, l10n.favorites, '${stats['favorites']}', Icons.favorite_rounded, Colors.red),
+              _buildStatCard(context, l10n.streak, '${stats['streak']} ${l10n.days}', Icons.local_fire_department_rounded, Colors.orange),
             ],
           ),
 
@@ -249,7 +253,7 @@ class ProfilePage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Total Mastery',
+                        l10n.totalMastery,
                         style: AppTextStyles.bodyLarge.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -257,9 +261,9 @@ class ProfilePage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(
-                          color: _getMasteryColor(stats['mastery']).withOpacity(0.1),
+                          color: _getMasteryColor(stats['mastery']).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: _getMasteryColor(stats['mastery']).withOpacity(0.3)),
+                          border: Border.all(color: _getMasteryColor(stats['mastery']).withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           '${(stats['mastery']).toStringAsFixed(1)}%',
@@ -301,7 +305,7 @@ class ProfilePage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, color.withOpacity(0.03)],
+            colors: [Colors.white, color.withValues(alpha: 0.03)],
           ),
         ),
         child: Row(
@@ -309,7 +313,7 @@ class ProfilePage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 18, color: color),
@@ -357,6 +361,7 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildSettingsSection(BuildContext context, UserProvider userProvider) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -365,7 +370,7 @@ class ProfilePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 16),
             child: Text(
-              'App Settings',
+              l10n.appSettings,
               style: AppTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -379,28 +384,28 @@ class ProfilePage extends StatelessWidget {
                 _buildSettingItem(
                   context: context,
                   icon: Icons.palette_outlined,
-                  title: 'Theme & Appearance',
+                  title: l10n.themeSettings,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ThemeSettingsPage())),
                 ),
                 const Divider(height: 0, indent: 72),
                 _buildSettingItem(
                   context: context,
                   icon: Icons.notifications_none_outlined,
-                  title: 'Notifications',
+                  title: l10n.notificationSettings,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsSettingsPage())),
                 ),
                 const Divider(height: 0, indent: 72),
                 _buildSettingItem(
                   context: context,
                   icon: Icons.language_outlined,
-                  title: 'Language',
+                  title: l10n.languageSettings,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LanguageSettingsPage())),
                 ),
                 const Divider(height: 0, indent: 72),
                 _buildSettingItem(
                   context: context,
                   icon: Icons.favorite_outline,
-                  title: 'My Favorites',
+                  title: l10n.myFavorites,
                   onTap: () {
                     MainNavigationScreen.of(context)?.setIndex(2); 
                   },
@@ -409,7 +414,7 @@ class ProfilePage extends StatelessWidget {
                 _buildSettingItemWithSwitch(
                   context: context,
                   icon: Icons.auto_awesome_outlined,
-                  title: 'Auto-play Audio',
+                  title: l10n.autoPlay,
                   value: userProvider.preferences['autoPlay'] ?? false,
                   onChanged: (value) => userProvider.updatePreference('autoPlay', value),
                 ),
@@ -426,7 +431,7 @@ class ProfilePage extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.doraemonBlue.withOpacity(0.1),
+          color: AppColors.doraemonBlue.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, color: AppColors.doraemonBlue, size: 22),
@@ -442,7 +447,7 @@ class ProfilePage extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.doraemonBlue.withOpacity(0.1),
+          color: AppColors.doraemonBlue.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, color: AppColors.doraemonBlue, size: 22),
@@ -451,12 +456,13 @@ class ProfilePage extends StatelessWidget {
       trailing: Switch(
         value: value, 
         onChanged: onChanged,
-        activeColor: AppColors.doraemonBlue,
+        activeTrackColor: AppColors.doraemonBlue,
       ),
     );
   }
 
   Widget _buildAboutSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -464,25 +470,25 @@ class ProfilePage extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 16),
-            child: Text('Support', style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold)),
+            child: Text(l10n.support, style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold)),
           ),
           Card(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             elevation: 1,
             child: Column(
               children: [
-                _buildAboutItem(context: context, icon: Icons.share_outlined, title: 'Share App', onTap: () => _shareApp(context)),
+                _buildAboutItem(context: context, icon: Icons.share_outlined, title: l10n.shareApp, onTap: () => _shareApp(context, l10n)),
                 const Divider(height: 0, indent: 72),
                 ListTile(
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.doraemonBlue.withOpacity(0.1),
+                      color: AppColors.doraemonBlue.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(Icons.info_outline, color: AppColors.doraemonBlue, size: 22),
                   ),
-                  title: const Text('App Version', style: TextStyle(fontWeight: FontWeight.w500)),
+                  title: Text(l10n.version, style: const TextStyle(fontWeight: FontWeight.w500)),
                   trailing: Text('1.0.0', style: AppTextStyles.bodySmall.copyWith(color: Colors.grey)),
                 ),
               ],
@@ -491,9 +497,9 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: 32),
           Center(
             child: TextButton.icon(
-              onPressed: () => _showResetDataDialog(context),
+              onPressed: () => _showResetDataDialog(context, l10n),
               icon: const Icon(Icons.delete_sweep_outlined, size: 20),
-              label: const Text('Reset All Progress'),
+              label: Text(l10n.resetProgress),
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -510,7 +516,7 @@ class ProfilePage extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.doraemonBlue.withOpacity(0.1),
+          color: AppColors.doraemonBlue.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, color: AppColors.doraemonBlue, size: 22),
@@ -521,23 +527,23 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Future<void> _showResetDataDialog(BuildContext context) async {
+  Future<void> _showResetDataDialog(BuildContext context, AppLocalizations l10n) async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final navigationService = Provider.of<NavigationService>(context, listen: false);
 
     await navigationService.showConfirmationDialog(
-      title: 'Reset All Data',
-      content: 'This will delete all your learning progress, level, and favorites. This action cannot be undone.',
-      confirmText: 'Reset Everything',
-      cancelText: 'Cancel',
+      title: l10n.resetAllData,
+      content: l10n.resetDataConfirmation,
+      confirmText: l10n.resetEverything,
+      cancelText: l10n.cancel,
       onConfirm: () async {
         await userProvider.resetData();
-        navigationService.showSnackBar('All data has been reset');
+        navigationService.showSnackBar(l10n.allDataReset);
       },
     );
   }
 
-  Future<void> _shareApp(BuildContext context) async {
-    await Share.share('Check out this Japanese Onomatopoeia learning app! Master sounds like a pro. 🇯🇵', subject: 'Japanese Onomatopoeia App');
+  Future<void> _shareApp(BuildContext context, AppLocalizations l10n) async {
+    await Share.share('Check out this Japanese Onomatopoeia learning app! Master sounds like a pro. 🇯🇵', subject: l10n.appTitle);
   }
 }

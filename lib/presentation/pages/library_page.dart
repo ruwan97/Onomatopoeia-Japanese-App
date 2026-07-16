@@ -7,6 +7,7 @@ import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart
 import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import 'onomatopoeia_details_page.dart';
 
 class LibraryPage extends StatefulWidget {
@@ -18,12 +19,11 @@ class LibraryPage extends StatefulWidget {
 
 class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final List<String> _tabs = ['Favorites', 'History', 'Practice', 'Mastered'];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -36,9 +36,17 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final onomatopoeiaProvider = Provider.of<OnomatopoeiaProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    final tabs = [
+      l10n.favorites,
+      l10n.history,
+      l10n.practice,
+      l10n.mastered,
+    ];
 
     return Scaffold(
-      appBar: const AppBarCustom(title: 'My Library', showBackButton: false),
+      appBar: AppBarCustom(title: l10n.myLibrary, showBackButton: false),
       body: onomatopoeiaProvider.isLoading
           ? const LoadingIndicator()
           : Column(
@@ -51,7 +59,7 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
                   ),
                   child: TabBar(
                     controller: _tabController,
-                    tabs: _tabs.map((tab) => Tab(text: tab)).toList(),
+                    tabs: tabs.map((tab) => Tab(text: tab)).toList(),
                     labelColor: AppColors.doraemonBlue,
                     indicatorColor: AppColors.doraemonBlue,
                     isScrollable: true,
@@ -74,6 +82,7 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
   }
 
   Widget _buildUserStatsCard(UserProvider userProvider) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
@@ -89,8 +98,8 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Learning Progress', style: TextStyle(color: Colors.white)),
-                  Text('Level ${userProvider.userLevel}', style: AppTextStyles.headlineMedium.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                  Text(l10n.learningProgress, style: const TextStyle(color: Colors.white)),
+                  Text('${l10n.level} ${userProvider.userLevel}', style: AppTextStyles.headlineMedium.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                 ],
               ),
               CircleAvatar(
@@ -110,9 +119,9 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatItem('Words', '${userProvider.learnedWords}', Icons.book),
-              _buildStatItem('Favorites', '${userProvider.favoriteCount}', Icons.favorite),
-              _buildStatItem('Streak', '${userProvider.streakDays}', Icons.local_fire_department),
+              _buildStatItem(l10n.words, '${userProvider.learnedWords}', Icons.book),
+              _buildStatItem(l10n.favorites, '${userProvider.favoriteCount}', Icons.favorite),
+              _buildStatItem(l10n.streak, '${userProvider.streakDays}', Icons.local_fire_department),
             ],
           ),
         ],
@@ -132,7 +141,8 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
 
   Widget _buildFavoritesTab(OnomatopoeiaProvider provider) {
     final favorites = provider.getFavorites();
-    if (favorites.isEmpty) return _buildEmptyState('No favorites yet', Icons.favorite_border);
+    final l10n = AppLocalizations.of(context)!;
+    if (favorites.isEmpty) return _buildEmptyState(l10n.noFavorites, Icons.favorite_border);
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: favorites.length,
@@ -142,7 +152,8 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
 
   Widget _buildHistoryTab(OnomatopoeiaProvider provider) {
     final history = provider.onomatopoeiaList.where((item) => item.viewCount > 0).toList()..sort((a, b) => b.viewCount.compareTo(a.viewCount));
-    if (history.isEmpty) return _buildEmptyState('No history yet', Icons.history);
+    final l10n = AppLocalizations.of(context)!;
+    if (history.isEmpty) return _buildEmptyState(l10n.noHistory, Icons.history);
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: history.length,
@@ -152,7 +163,8 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
 
   Widget _buildPracticeTab(OnomatopoeiaProvider provider) {
     final practice = provider.getPracticeHistory();
-    if (practice.isEmpty) return _buildEmptyState('No practice yet', Icons.school);
+    final l10n = AppLocalizations.of(context)!;
+    if (practice.isEmpty) return _buildEmptyState(l10n.noPractice, Icons.school);
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: practice.length,
@@ -162,7 +174,8 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
 
   Widget _buildMasteredTab(OnomatopoeiaProvider provider) {
     final mastered = provider.getMasteredWords();
-    if (mastered.isEmpty) return _buildEmptyState('No mastered words', Icons.emoji_events);
+    final l10n = AppLocalizations.of(context)!;
+    if (mastered.isEmpty) return _buildEmptyState(l10n.noMastered, Icons.emoji_events);
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 16, mainAxisSpacing: 16),

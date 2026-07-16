@@ -29,7 +29,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
     {'code': 'ja', 'name': 'Japanese', 'native': '日本語'},
   ];
 
-  void _selectLanguage(String languageCode) {
+  void _selectLanguage(String languageCode, AppLocalizations l10n) {
     setState(() {
       _selectedLanguage = languageCode;
     });
@@ -37,12 +37,12 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
         .updatePreference('language', languageCode);
         
     final langName = languageCode == 'system' 
-        ? 'System Default' 
-        : (languageCode == 'en' ? 'English' : '日本語');
+        ? l10n.systemDefault 
+        : (languageCode == 'en' ? l10n.english : l10n.japanese);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Language updated to $langName'),
+        content: Text(l10n.languageUpdated(langName)),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
@@ -55,14 +55,14 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
     final l10n = AppLocalizations.of(context)!;
 
     final List<Map<String, String>> localizedLanguages = [
-      {'code': 'system', 'name': 'System Default', 'native': 'Follow device settings'},
-      {'code': 'en', 'name': 'English', 'native': 'English'},
-      {'code': 'ja', 'name': 'Japanese', 'native': '日本語'},
+      {'code': 'system', 'name': l10n.systemDefault, 'native': l10n.followDeviceSettings},
+      {'code': 'en', 'name': l10n.english, 'native': 'English'},
+      {'code': 'ja', 'name': l10n.japanese, 'native': '日本語'},
     ];
 
     return Scaffold(
       appBar: AppBarCustom(
-        title: l10n.profile, // Or add a specific "Language" key to arb
+        title: l10n.languageSettings,
         showBackButton: true,
       ),
       body: ListView.builder(
@@ -106,7 +106,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
               trailing: isSelected
                   ? const Icon(Icons.check_circle, color: doraemonBlue, size: 28)
                   : const Icon(Icons.circle_outlined, color: Colors.grey),
-              onTap: () => _selectLanguage(language['code']!),
+              onTap: () => _selectLanguage(language['code']!, l10n),
             ),
           );
         },

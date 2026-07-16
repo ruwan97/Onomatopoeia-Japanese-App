@@ -20,7 +20,7 @@ class OnomatopoeiaApp extends StatelessWidget {
     return Consumer2<ThemeProvider, UserProvider>(
       builder: (context, themeProvider, userProvider, child) {
         return MaterialApp(
-          title: 'Japanese Onomatopoeia',
+          title: 'Onomatopoeia',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,

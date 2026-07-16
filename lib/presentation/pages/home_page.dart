@@ -52,13 +52,14 @@ class _HomePageState extends State<HomePage> {
   IconData _getCategoryIcon(String category) => CategoryHelper.getCategoryIcon(category);
 
   void _showSortOptions(BuildContext context, OnomatopoeiaProvider provider) {
+    final l10n = AppLocalizations.of(context)!;
     final sortOptions = [
-      {'title': 'A-Z Japanese', 'subtitle': 'Alphabetical', 'icon': Icons.sort_by_alpha, 'color': Colors.blue, 'value': 'japanese_asc'},
-      {'title': 'Z-A Japanese', 'subtitle': 'Reverse alphabetical', 'icon': Icons.sort_by_alpha, 'color': Colors.blue.shade300, 'value': 'japanese_desc'},
-      {'title': 'Easy First', 'subtitle': 'Lowest difficulty', 'icon': Icons.trending_up, 'color': Colors.green, 'value': 'difficulty_asc'},
-      {'title': 'Hard First', 'subtitle': 'Highest difficulty', 'icon': Icons.trending_down, 'color': Colors.red, 'value': 'difficulty_desc'},
-      {'title': 'Popular', 'subtitle': 'Most viewed', 'icon': Icons.local_fire_department, 'color': Colors.orange, 'value': 'popularity_desc'},
-      {'title': 'Recent', 'subtitle': 'Newly added', 'icon': Icons.access_time, 'color': Colors.purple, 'value': 'date_desc'},
+      {'title': l10n.japaneseAsc, 'subtitle': l10n.alphabetical, 'icon': Icons.sort_by_alpha, 'color': Colors.blue, 'value': 'japanese_asc'},
+      {'title': l10n.japaneseDesc, 'subtitle': l10n.reverseAlphabetical, 'icon': Icons.sort_by_alpha, 'color': Colors.blue.shade300, 'value': 'japanese_desc'},
+      {'title': l10n.difficultyAsc, 'subtitle': l10n.lowestDifficulty, 'icon': Icons.trending_up, 'color': Colors.green, 'value': 'difficulty_asc'},
+      {'title': l10n.difficultyDesc, 'subtitle': l10n.highestDifficulty, 'icon': Icons.trending_down, 'color': Colors.red, 'value': 'difficulty_desc'},
+      {'title': l10n.popularityDesc, 'subtitle': l10n.mostViewed, 'icon': Icons.local_fire_department, 'color': Colors.orange, 'value': 'popularity_desc'},
+      {'title': l10n.recent, 'subtitle': l10n.newlyAdded, 'icon': Icons.access_time, 'color': Colors.purple, 'value': 'date_desc'},
     ];
 
     showModalBottomSheet(
@@ -82,7 +83,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Icon(Icons.sort, color: Theme.of(context).colorScheme.primary, size: 24),
                       const SizedBox(width: 12),
-                      Text('Sort Options', style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold)),
+                      Text(l10n.sortOptions, style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.bold)),
                       const Spacer(),
                       IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
                     ],
@@ -407,7 +408,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          cat, 
+                          CategoryHelper.getLocalizedCategoryName(cat, l10n),
                           style: AppTextStyles.bodySmall.copyWith(
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                             color: isSelected ? Colors.white : categoryColor,
@@ -452,21 +453,21 @@ class _HomePageState extends State<HomePage> {
         TextButton.icon(
           onPressed: () => _showSortOptions(context, provider), 
           icon: const Icon(Icons.sort, size: 16), 
-          label: Text(_getSortLabel(_currentSort)),
+          label: Text(_getSortLabel(_currentSort, l10n)),
         ),
       ],
     );
   }
 
-  String _getSortLabel(String sortValue) {
+  String _getSortLabel(String sortValue, AppLocalizations l10n) {
     switch (sortValue) {
-      case 'japanese_asc': return 'A-Z';
-      case 'japanese_desc': return 'Z-A';
-      case 'difficulty_asc': return 'Easy';
-      case 'difficulty_desc': return 'Hard';
-      case 'popularity_desc': return 'Popular';
-      case 'date_desc': return 'Recent';
-      default: return 'Default';
+      case 'japanese_asc': return l10n.japaneseAsc;
+      case 'japanese_desc': return l10n.japaneseDesc;
+      case 'difficulty_asc': return l10n.difficultyAsc;
+      case 'difficulty_desc': return l10n.difficultyDesc;
+      case 'popularity_desc': return l10n.popularityDesc;
+      case 'date_desc': return l10n.recent;
+      default: return l10n.defaultSort;
     }
   }
 
@@ -523,6 +524,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildEmptyContent(BuildContext context, OnomatopoeiaProvider provider) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -530,8 +532,8 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 40),
           Icon(Icons.search_off, size: 80, color: AppColors.withOpacity(Colors.grey, 0.5)), 
           const SizedBox(height: 16),
-          const Text('No results found', style: TextStyle(fontSize: 18, color: Colors.grey)), 
-          TextButton(onPressed: () => provider.clearAllFilters(), child: const Text('Clear Filters')),
+          Text(l10n.noResults, style: const TextStyle(fontSize: 18, color: Colors.grey)), 
+          TextButton(onPressed: () => provider.clearAllFilters(), child: Text(l10n.clearFilters)),
         ],
       ),
     );

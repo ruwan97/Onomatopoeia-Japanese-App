@@ -15,6 +15,9 @@ import 'package:onomatopoeia_app/presentation/widgets/onomatopoeia/difficulty_ba
 import 'package:onomatopoeia_app/presentation/animations/fade_animation.dart';
 import 'package:onomatopoeia_app/presentation/animations/scale_animation.dart';
 
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class DetailsPage extends StatefulWidget {
   final String onomatopoeiaId;
 
@@ -57,7 +60,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     provider.incrementViewCount(widget.onomatopoeiaId);
   }
 
-  void _toggleFavorite() {
+  void _toggleFavorite(AppLocalizations l10n) {
     if (_onomatopoeia != null) {
       final provider = Provider.of<OnomatopoeiaProvider>(context, listen: false);
       provider.toggleFavorite(_onomatopoeia!.id);
@@ -67,7 +70,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
 
       if (mounted) {
         context.showSuccessSnackbar(
-          _isFavorite ? 'Added to favorites' : 'Removed from favorites',
+          _isFavorite ? l10n.addedToFavorites : l10n.removedFromFavorites,
         );
       }
     }
@@ -81,7 +84,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             'Meaning: ${_onomatopoeia!.meaning}\n\n'
             'Example: ${_onomatopoeia!.exampleSentence}\n'
             'Translation: ${_onomatopoeia!.exampleTranslation}\n\n'
-            'Download Japanese Onomatopoeia app to learn more!',
+            'Download Onomatopoeia app to learn more!',
       );
     }
   }
@@ -109,20 +112,21 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_isLoading) {
-      return const Scaffold(
+      return Scaffold(
         appBar: AppBarCustom(
-          title: 'Loading...',
+          title: l10n.loading,
           showBackButton: true,
         ),
-        body: LoadingIndicator(),
+        body: const LoadingIndicator(),
       );
     }
 
     if (_onomatopoeia == null) {
       return Scaffold(
-        appBar: const AppBarCustom(
-          title: 'Not Found',
+        appBar: AppBarCustom(
+          title: l10n.notFound,
           showBackButton: true,
         ),
         body: Center(
@@ -136,7 +140,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
               ),
               const SizedBox(height: 16),
               Text(
-                'Onomatopoeia not found',
+                l10n.noResults, // OR "Onomatopoeia not found"
                 style: AppTextStyles.headlineSmall,
               ),
             ],
@@ -149,12 +153,12 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
 
     return Scaffold(
       appBar: AppBarCustom(
-        title: 'Details',
+        title: l10n.details,
         showBackButton: true,
         actions: [
           IconButton(
             icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
-            onPressed: _toggleFavorite,
+            onPressed: () => _toggleFavorite(l10n),
           ),
           IconButton(
             icon: const Icon(Icons.share),
@@ -171,7 +175,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                 _buildHeaderSection(onomatopoeia),
 
                 // Stats Section
-                _buildStatsSection(onomatopoeia),
+                _buildStatsSection(onomatopoeia, l10n),
 
                 // Tabs
                 Container(
@@ -186,13 +190,13 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                   ),
                   child: TabBar(
                     controller: _tabController,
-                    tabs: const [
-                      Tab(text: 'Details'),
-                      Tab(text: 'Usage'),
-                      Tab(text: 'Related'),
+                    tabs: [
+                      Tab(text: l10n.details),
+                      Tab(text: l10n.usage),
+                      Tab(text: l10n.related),
                     ],
                     labelColor: Theme.of(context).colorScheme.primary,
-                    unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), // FIXED HERE
+                    unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     indicatorColor: Theme.of(context).colorScheme.primary,
                     indicatorSize: TabBarIndicatorSize.label,
                   ),
@@ -206,15 +210,15 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildDetailsTab(onomatopoeia),
-                _buildUsageTab(onomatopoeia),
-                _buildRelatedTab(onomatopoeia),
+                _buildDetailsTab(onomatopoeia, l10n),
+                _buildUsageTab(onomatopoeia, l10n),
+                _buildRelatedTab(onomatopoeia, l10n),
               ],
             ),
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomBar(onomatopoeia),
+      bottomNavigationBar: _buildBottomBar(onomatopoeia, l10n),
     );
   }
 
@@ -305,8 +309,9 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildStatsSection(Onomatopoeia onomatopoeia) {
+  Widget _buildStatsSection(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     final categoryColor = _getCategoryColor(onomatopoeia.category);
+    final localizedCategory = CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n);
     final isGiongo = onomatopoeia.soundType == 'giongo';
 
     return FadeAnimation(
@@ -326,7 +331,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    onomatopoeia.category,
+                    localizedCategory,
                     style: AppTextStyles.buttonSmall.copyWith(
                       color: categoryColor,
                     ),
@@ -334,7 +339,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Category',
+                  l10n.category,
                   style: AppTextStyles.caption,
                 ),
               ],
@@ -346,7 +351,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                 DifficultyBadge(difficulty: onomatopoeia.difficulty),
                 const SizedBox(height: 4),
                 Text(
-                  'Difficulty',
+                  l10n.difficulty,
                   style: AppTextStyles.caption,
                 ),
               ],
@@ -364,7 +369,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    onomatopoeia.soundType,
+                    isGiongo ? l10n.giongoShort : l10n.gitaigoShort,
                     style: AppTextStyles.buttonSmall.copyWith(
                       color: isGiongo
                           ? Colors.blue
@@ -374,7 +379,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Type',
+                  l10n.type,
                   style: AppTextStyles.caption,
                 ),
               ],
@@ -385,14 +390,14 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildDetailsTab(Onomatopoeia onomatopoeia) {
+  Widget _buildDetailsTab(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
         // Example Sentence
         _buildInfoCard(
           icon: Icons.format_quote,
-          title: 'Example Sentence',
+          title: l10n.exampleSentence,
           content: onomatopoeia.exampleSentence,
         ),
 
@@ -401,7 +406,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
         // Translation
         _buildInfoCard(
           icon: Icons.translate,
-          title: 'Translation',
+          title: l10n.translation,
           content: onomatopoeia.exampleTranslation,
         ),
 
@@ -413,7 +418,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             children: [
               _buildInfoCard(
                 icon: Icons.info,
-                title: 'Usage Context',
+                title: l10n.usageContext,
                 content: onomatopoeia.usageContext,
               ),
               const SizedBox(height: 16),
@@ -426,7 +431,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             children: [
               _buildInfoCard(
                 icon: Icons.category,
-                title: 'Subcategory',
+                title: l10n.subcategory,
                 content: onomatopoeia.subCategory,
               ),
               const SizedBox(height: 16),
@@ -439,7 +444,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             children: [
               _buildInfoCard(
                 icon: Icons.tag,
-                title: 'Tags',
+                title: l10n.tags,
                 content: onomatopoeia.tags.join(', '),
               ),
             ],
@@ -448,7 +453,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildUsageTab(Onomatopoeia onomatopoeia) {
+  Widget _buildUsageTab(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -457,7 +462,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
           child: FlipCardWidget(
             frontText: onomatopoeia.japanese,
             backText: '${onomatopoeia.romaji}\n\n${onomatopoeia.meaning}',
-            category: onomatopoeia.category,
+            category: CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n),
           ),
         ),
 
@@ -466,8 +471,8 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
         // Usage Tips
         _buildInfoCard(
           icon: Icons.lightbulb,
-          title: 'Usage Tips',
-          content: _getUsageTips(onomatopoeia),
+          title: l10n.usageTips,
+          content: _getUsageTips(onomatopoeia, l10n),
         ),
 
         const SizedBox(height: 16),
@@ -475,8 +480,8 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
         // Common Mistakes
         _buildInfoCard(
           icon: Icons.warning,
-          title: 'Common Mistakes',
-          content: _getCommonMistakes(onomatopoeia),
+          title: l10n.commonMistakes,
+          content: _getCommonMistakes(onomatopoeia, l10n),
         ),
 
         const SizedBox(height: 16),
@@ -484,14 +489,14 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
         // Cultural Notes
         _buildInfoCard(
           icon: Icons.public,
-          title: 'Cultural Notes',
-          content: _getCulturalNotes(onomatopoeia),
+          title: l10n.culturalNotes,
+          content: _getCulturalNotes(onomatopoeia, l10n),
         ),
       ],
     );
   }
 
-  Widget _buildRelatedTab(Onomatopoeia onomatopoeia) {
+  Widget _buildRelatedTab(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     final provider = Provider.of<OnomatopoeiaProvider>(context);
     final relatedWords = provider.onomatopoeiaList
         .where((item) =>
@@ -517,7 +522,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Similar Words',
+                l10n.similarWords,
                 style: AppTextStyles.headlineSmall.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -542,14 +547,14 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'More ${onomatopoeia.category} Words',
+              l10n.moreCategoryWords(CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n)),
               style: AppTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 12),
             ...relatedWords.map((item) {
-              return _buildRelatedItem(item);
+              return _buildRelatedItem(item, l10n);
             }),
           ],
         ),
@@ -562,14 +567,14 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Similar Sounds',
+                l10n.similarSounds,
                 style: AppTextStyles.headlineSmall.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
               ...similarWords.map((item) {
-                return _buildRelatedItem(item);
+                return _buildRelatedItem(item, l10n);
               }),
             ],
           ),
@@ -577,7 +582,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildRelatedItem(Onomatopoeia item) {
+  Widget _buildRelatedItem(Onomatopoeia item, AppLocalizations l10n) {
     final categoryColor = _getCategoryColor(item.category);
 
     return Card(
@@ -642,7 +647,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildBottomBar(Onomatopoeia onomatopoeia) {
+  Widget _buildBottomBar(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -661,10 +666,10 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             child: ElevatedButton.icon(
               onPressed: () {
                 // Navigate to practice/quiz
-                _showPracticeOptions();
+                _showPracticeOptions(l10n);
               },
               icon: const Icon(Icons.school),
-              label: const Text('Practice'),
+              label: Text(l10n.practice),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -689,7 +694,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     );
   }
 
-  void _showPracticeOptions() {
+  void _showPracticeOptions(AppLocalizations l10n) {
     if (!mounted) return;
 
     showModalBottomSheet(
@@ -701,8 +706,8 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.auto_stories), // Fixed: Changed from Icons.flashcards to Icons.auto_stories
-                title: const Text('Flashcards'),
+                leading: const Icon(Icons.auto_stories),
+                title: Text(l10n.flashcards),
                 onTap: () {
                   Navigator.pop(context);
                   // Navigate to flashcards
@@ -710,7 +715,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
               ),
               ListTile(
                 leading: const Icon(Icons.quiz),
-                title: const Text('Quiz'),
+                title: Text(l10n.quiz),
                 onTap: () {
                   Navigator.pop(context);
                   // Navigate to quiz
@@ -718,7 +723,7 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
               ),
               ListTile(
                 leading: const Icon(Icons.mic),
-                title: const Text('Pronunciation Practice'),
+                title: Text(l10n.pronunciationPractice),
                 onTap: () {
                   Navigator.pop(context);
                   // Navigate to pronunciation practice
@@ -754,42 +759,42 @@ class _DetailsPageState extends State<DetailsPage> with SingleTickerProviderStat
     }
   }
 
-  String _getUsageTips(Onomatopoeia onomatopoeia) {
+  String _getUsageTips(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     switch (onomatopoeia.category) {
       case 'Animal':
-        return 'Use ${onomatopoeia.japanese} when describing animal sounds in stories or conversations. Japanese children often use these sounds when playing or reading picture books.';
+        return l10n.usageTipAnimal(onomatopoeia.japanese);
       case 'Nature':
-        return '${onomatopoeia.japanese} is commonly used in poetry, literature, and daily conversation to describe natural phenomena. It helps create vivid imagery in descriptions.';
+        return l10n.usageTipNature(onomatopoeia.japanese);
       case 'Human':
-        return 'This onomatopoeia is frequently used in manga, anime, and casual conversation to express emotions or describe actions vividly.';
+        return l10n.usageTipHuman;
       case 'Food':
-        return 'Use ${onomatopoeia.japanese} when describing food texture or eating sounds in recipes, food reviews, or cooking shows.';
+        return l10n.usageTipFood(onomatopoeia.japanese);
       default:
-        return 'This word is commonly used in various contexts. Pay attention to the example sentence to understand proper usage.';
+        return l10n.usageTipDefault;
     }
   }
 
-  String _getCommonMistakes(Onomatopoeia onomatopoeia) {
+  String _getCommonMistakes(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     switch (onomatopoeia.soundType) {
       case 'giongo':
-        return 'Remember that giongo words describe actual sounds. Don\'t use them to describe states or feelings without sound elements.';
+        return l10n.mistakeGiongo;
       case 'gitaigo':
-        return 'Gitaigo words describe states or conditions without sound. Be careful not to use them as sound effects.';
+        return l10n.mistakeGitaigo;
       default:
-        return 'Make sure to use the correct particle when using this word in sentences.';
+        return l10n.mistakeDefault;
     }
   }
 
-  String _getCulturalNotes(Onomatopoeia onomatopoeia) {
+  String _getCulturalNotes(Onomatopoeia onomatopoeia, AppLocalizations l10n) {
     if (onomatopoeia.category == 'Food' && onomatopoeia.japanese.contains('ネバネバ')) {
-      return 'ネバネバ foods like natto and okra are considered healthy in Japan and are popular breakfast items.';
+      return l10n.culturalNoteFood;
     }
 
     if (onomatopoeia.category == 'Animal' && onomatopoeia.japanese == 'ワンワン') {
-      return 'In Japanese, dog sounds are "wan wan" instead of "woof woof". This reflects cultural differences in how sounds are perceived.';
+      return l10n.culturalNoteAnimal;
     }
 
-    return 'Onomatopoeia are an important part of Japanese language and culture, appearing frequently in manga, anime, and daily conversation.';
+    return l10n.culturalNoteDefault;
   }
 
   @override

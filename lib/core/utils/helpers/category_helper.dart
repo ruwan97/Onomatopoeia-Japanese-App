@@ -1,7 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class CategoryHelper {
+  static String getLocalizedCategoryName(String category, AppLocalizations l10n) {
+    switch (category) {
+      case 'All': return l10n.all;
+      case 'Animal': return l10n.catAnimal;
+      case 'Nature': return l10n.catNature;
+      case 'Weather': return l10n.catWeather;
+      case 'Human': return l10n.catHuman;
+      case 'Emotions': return l10n.catEmotions;
+      case 'Object': return l10n.catObject;
+      case 'Food': return l10n.catFood;
+      case 'Vehicle': return l10n.catVehicle;
+      case 'Music': return l10n.catMusic;
+      case 'Technology': return l10n.catTechnology;
+      case 'Sports': return l10n.catSports;
+      case 'Work': return l10n.catWork;
+      case 'Magic': return l10n.catMagic;
+      default: return category;
+    }
+  }
+
   static Color getCategoryColor(String category) {
     switch (category) {
       case 'All': return AppColors.doraemonBlue;

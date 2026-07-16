@@ -13,6 +13,8 @@ import 'package:onomatopoeia_app/presentation/animations/fade_animation.dart';
 import 'package:onomatopoeia_app/presentation/animations/scale_animation.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class QuizPage extends StatefulWidget {
   final String? category;
   final int? difficulty;
@@ -151,16 +153,18 @@ class _QuizPageState extends State<QuizPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     if (_isLoading) {
-      return const Scaffold(
-        appBar: AppBarCustom(title: 'Preparing Quiz...', showBackButton: true),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBarCustom(title: l10n.preparingQuiz, showBackButton: true),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_notEnoughQuestions) {
       return Scaffold(
-        appBar: const AppBarCustom(title: 'Quiz', showBackButton: true),
+        appBar: AppBarCustom(title: l10n.quiz, showBackButton: true),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -168,15 +172,15 @@ class _QuizPageState extends State<QuizPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ScaleAnimation(
-                  child: Icon(Icons.sentiment_dissatisfied, size: 100, color: Colors.grey.withOpacity(0.3)),
+                  child: Icon(Icons.sentiment_dissatisfied, size: 100, color: Colors.grey.withValues(alpha: 0.3)),
                 ),
                 const SizedBox(height: 24),
-                Text('Coming Soon!', style: AppTextStyles.headlineMedium.copyWith(fontWeight: FontWeight.bold)),
+                Text(l10n.comingSoon, style: AppTextStyles.headlineMedium.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
-                const Text(
-                  'We are adding more words to this category. Please try a different one for now!',
+                Text(
+                  l10n.noEnoughQuestions,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                  style: const TextStyle(color: Colors.grey, fontSize: 16),
                 ),
                 const SizedBox(height: 32),
                 ElevatedButton(
@@ -187,7 +191,7 @@ class _QuizPageState extends State<QuizPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                  child: const Text('Back to Menu'),
+                  child: Text(l10n.backToMenu),
                 ),
               ],
             ),
@@ -202,12 +206,12 @@ class _QuizPageState extends State<QuizPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBarCustom(
-        title: _showResult ? 'Quiz Finished' : 'Quiz Challenge',
+        title: _showResult ? l10n.quizFinished : l10n.quizChallenge,
         showBackButton: true,
       ),
       body: Stack(
         children: [
-          _showResult ? _buildResultsScreen(themeColor) : _buildQuizScreen(themeColor),
+          _showResult ? _buildResultsScreen(themeColor, l10n) : _buildQuizScreen(themeColor, l10n),
           Align(
             alignment: Alignment.topCenter,
             child: ConfettiWidget(
@@ -222,7 +226,7 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
-  Widget _buildQuizScreen(Color themeColor) {
+  Widget _buildQuizScreen(Color themeColor, AppLocalizations l10n) {
     final question = _questions[_currentQuestionIndex];
     final isLastQuestion = _currentQuestionIndex == _questions.length - 1;
     final isAnswered = _questionAnswered[_currentQuestionIndex] == true;
@@ -235,7 +239,7 @@ class _QuizPageState extends State<QuizPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4)),
             ],
           ),
           child: Column(
@@ -244,7 +248,7 @@ class _QuizPageState extends State<QuizPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Level ${_quizQuestions[_currentQuestionIndex].difficulty}',
+                    '${l10n.level} ${_quizQuestions[_currentQuestionIndex].difficulty}',
                     style: TextStyle(fontWeight: FontWeight.bold, color: themeColor),
                   ),
                   Text(
@@ -252,7 +256,7 @@ class _QuizPageState extends State<QuizPage> {
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   Text(
-                    'Score: $_score',
+                    '${l10n.score}: $_score',
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                   ),
                 ],
@@ -263,7 +267,7 @@ class _QuizPageState extends State<QuizPage> {
                 child: LinearProgressIndicator(
                   value: (_currentQuestionIndex + 1) / _questions.length,
                   minHeight: 10,
-                  backgroundColor: themeColor.withOpacity(0.1),
+                  backgroundColor: themeColor.withValues(alpha: 0.1),
                   color: themeColor,
                 ),
               ),
@@ -285,11 +289,11 @@ class _QuizPageState extends State<QuizPage> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [themeColor, themeColor.withOpacity(0.85)],
+                        colors: [themeColor, themeColor.withValues(alpha: 0.85)],
                       ),
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
-                        BoxShadow(color: themeColor.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
+                        BoxShadow(color: themeColor.withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, 8)),
                       ],
                     ),
                     child: Column(
@@ -314,7 +318,7 @@ class _QuizPageState extends State<QuizPage> {
                           ),
                           Text(
                             question.correctOnomatopoeia.romaji,
-                            style: AppTextStyles.bodyLarge.copyWith(color: Colors.white.withOpacity(0.8), fontStyle: FontStyle.italic),
+                            style: AppTextStyles.bodyLarge.copyWith(color: Colors.white.withValues(alpha: 0.8), fontStyle: FontStyle.italic),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -340,17 +344,17 @@ class _QuizPageState extends State<QuizPage> {
 
                     if (isAnswered) {
                       if (isCorrect) {
-                        bgColor = Colors.green.withOpacity(0.08);
+                        bgColor = Colors.green.withValues(alpha: 0.08);
                         borderColor = Colors.green;
                         textColor = Colors.green.shade700;
                       } else if (isSelected) {
-                        bgColor = Colors.red.withOpacity(0.08);
+                        bgColor = Colors.red.withValues(alpha: 0.08);
                         borderColor = Colors.red;
                         textColor = Colors.red.shade700;
                       }
                     } else if (isSelected) {
                       borderColor = themeColor;
-                      bgColor = themeColor.withOpacity(0.05);
+                      bgColor = themeColor.withValues(alpha: 0.05);
                     }
 
                     return FadeInUp(
@@ -363,9 +367,9 @@ class _QuizPageState extends State<QuizPage> {
                           decoration: BoxDecoration(
                             color: bgColor,
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: borderColor.withOpacity(isAnswered || isSelected ? 1.0 : 0.1), width: 2.5),
+                            border: Border.all(color: borderColor.withValues(alpha: isAnswered || isSelected ? 1.0 : 0.1), width: 2.5),
                             boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4))
+                              BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4))
                             ],
                           ),
                           child: Row(
@@ -373,7 +377,7 @@ class _QuizPageState extends State<QuizPage> {
                               Container(
                                 width: 32, height: 32,
                                 decoration: BoxDecoration(
-                                  color: isAnswered && isCorrect ? Colors.green : (isSelected ? themeColor : Colors.grey.withOpacity(0.1)),
+                                  color: isAnswered && isCorrect ? Colors.green : (isSelected ? themeColor : Colors.grey.withValues(alpha: 0.1)),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -415,7 +419,7 @@ class _QuizPageState extends State<QuizPage> {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -4))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -4))],
           ),
           child: SafeArea(
             child: ElevatedButton(
@@ -428,7 +432,7 @@ class _QuizPageState extends State<QuizPage> {
                 elevation: isAnswered ? 4 : 0,
               ),
               child: Text(
-                isLastQuestion ? 'SEE RESULTS' : 'NEXT WORD',
+                isLastQuestion ? l10n.seeResults : l10n.nextWord,
                 style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2),
               ),
             ),
@@ -438,7 +442,7 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
-  Widget _buildResultsScreen(Color themeColor) {
+  Widget _buildResultsScreen(Color themeColor, AppLocalizations l10n) {
     final percentage = (_score / _questions.length) * 100;
     final bool passed = percentage >= 70;
 
@@ -451,7 +455,7 @@ class _QuizPageState extends State<QuizPage> {
               child: Container(
                 padding: const EdgeInsets.all(40),
                 decoration: BoxDecoration(
-                  color: passed ? Colors.green.withOpacity(0.1) : Colors.orange.withOpacity(0.1),
+                  color: passed ? Colors.green.withValues(alpha: 0.1) : Colors.orange.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -465,7 +469,7 @@ class _QuizPageState extends State<QuizPage> {
             FadeAnimation(
               delay: 300,
               child: Text(
-                passed ? 'MASTERY ACHIEVED!' : 'GOOD EFFORT!',
+                passed ? l10n.masteryAchieved : l10n.goodEffort,
                 style: AppTextStyles.headlineLarge.copyWith(fontWeight: FontWeight.bold, color: passed ? Colors.green : Colors.orange),
               ),
             ),
@@ -477,11 +481,11 @@ class _QuizPageState extends State<QuizPage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(32),
-                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20)],
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20)],
                 ),
                 child: Column(
                   children: [
-                    const Text('TOTAL SCORE', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                    Text(l10n.totalScore, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
                     const SizedBox(height: 12),
                     Text(
                       '${percentage.toStringAsFixed(0)}%',
@@ -491,9 +495,9 @@ class _QuizPageState extends State<QuizPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _buildStat(Icons.check_circle, '$_score Correct', Colors.green),
-                        Container(width: 1, height: 30, color: Colors.grey.withOpacity(0.2)),
-                        _buildStat(Icons.cancel, '${_questions.length - _score} Missed', Colors.red),
+                        _buildStat(Icons.check_circle, '$_score ${l10n.correct}', Colors.green),
+                        Container(width: 1, height: 30, color: Colors.grey.withValues(alpha: 0.2)),
+                        _buildStat(Icons.cancel, '${_questions.length - _score} ${l10n.missed}', Colors.red),
                       ],
                     ),
                   ],
@@ -513,12 +517,12 @@ class _QuizPageState extends State<QuizPage> {
                       minimumSize: const Size(double.infinity, 60),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),
-                    child: const Text('TRY AGAIN', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text(l10n.tryAgain, style: const TextStyle(fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text('EXIT CHALLENGE', style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
+                    child: Text(l10n.exitChallenge, style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),

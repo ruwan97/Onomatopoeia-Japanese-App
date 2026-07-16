@@ -3,6 +3,8 @@ import 'package:flip_card/flip_card.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class FlipCardWidget extends StatelessWidget {
   final String frontText;
   final String backText;
@@ -25,16 +27,12 @@ class FlipCardWidget extends StatelessWidget {
 
   // Helper method to get color with opacity
   Color _getColorWithOpacity(Color color, double opacity) {
-    return Color.fromARGB(
-      ((color.a * 255.0) * opacity).round().clamp(0, 255),
-      (color.r * 255.0).round().clamp(0, 255),
-      (color.g * 255.0).round().clamp(0, 255),
-      (color.b * 255.0).round().clamp(0, 255),
-    );
+    return color.withValues(alpha: opacity);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return FlipCard(
       fill: Fill.fillBack,
       direction: FlipDirection.HORIZONTAL,
@@ -42,7 +40,7 @@ class FlipCardWidget extends StatelessWidget {
         context,
         frontText,
         frontColor,
-        'Tap to flip',
+        l10n.tapToFlip,
         Icons.auto_awesome,
         isFront: true,
       ),
@@ -50,7 +48,7 @@ class FlipCardWidget extends StatelessWidget {
         context,
         backText,
         backColor,
-        'Tap to flip back',
+        l10n.tapToFlipBack,
         Icons.refresh,
         isFront: false,
       ),
@@ -189,12 +187,7 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
 
   // Helper method to get color with opacity
   Color _getColorWithOpacity(Color color, double opacity) {
-    return Color.fromARGB(
-      ((color.a * 255.0) * opacity).round().clamp(0, 255),
-      (color.r * 255.0).round().clamp(0, 255),
-      (color.g * 255.0).round().clamp(0, 255),
-      (color.b * 255.0).round().clamp(0, 255),
-    );
+    return color.withValues(alpha: opacity);
   }
 
   void _flipCard() {
@@ -218,6 +211,7 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         // Flip Card
@@ -245,7 +239,7 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
               ElevatedButton.icon(
                 onPressed: _handleCorrect,
                 icon: const Icon(Icons.check),
-                label: const Text('I knew it'),
+                label: Text(l10n.iKnewIt),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
@@ -255,7 +249,7 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
               ElevatedButton.icon(
                 onPressed: _handleIncorrect,
                 icon: const Icon(Icons.close),
-                label: const Text('Need practice'),
+                label: Text(l10n.needPractice),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,

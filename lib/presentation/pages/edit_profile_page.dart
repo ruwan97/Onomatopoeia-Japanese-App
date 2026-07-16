@@ -4,6 +4,8 @@ import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
+
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
 
@@ -31,7 +33,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
-  Future<void> _saveProfile() async {
+  Future<void> _saveProfile(AppLocalizations l10n) async {
     if (_formKey.currentState!.validate()) {
       final userProvider = Provider.of<UserProvider>(context, listen: false);
 
@@ -40,9 +42,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully!'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(l10n.profileUpdated),
+            duration: const Duration(seconds: 2),
           ),
         );
         Navigator.pop(context);
@@ -52,15 +54,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBarCustom(
-        title: 'Edit Profile',
+        title: l10n.editProfile,
         showBackButton: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.check),
-            onPressed: _saveProfile,
-            tooltip: 'Save',
+            onPressed: () => _saveProfile(l10n),
+            tooltip: l10n.save,
           ),
         ],
       ),
@@ -84,11 +87,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               backgroundColor: Theme.of(context)
                                   .colorScheme
                                   .primary
-                                  .withAlpha(25), // 0.1 * 255 = 25.5 ≈ 25
+                                  .withValues(alpha: 0.1),
                               child: Text(
-                                userProvider.username
-                                    .substring(0, 2)
-                                    .toUpperCase(),
+                                userProvider.username.isNotEmpty
+                                    ? userProvider.username
+                                        .substring(0, userProvider.username.length >= 2 ? 2 : 1)
+                                        .toUpperCase()
+                                    : '?',
                                 style: AppTextStyles.headlineLarge.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 36,
@@ -113,9 +118,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               onPressed: () {
                                 // TODO: Implement photo picker
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Coming soon!'),
-                                    duration: Duration(seconds: 2),
+                                  SnackBar(
+                                    content: Text(l10n.comingSoonText),
+                                    duration: const Duration(seconds: 2),
                                   ),
                                 );
                               },
@@ -129,7 +134,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       onPressed: () {
                         // TODO: Implement photo picker
                       },
-                      child: const Text('Change Profile Picture'),
+                      child: Text(l10n.changeProfilePicture),
                     ),
                   ],
                 ),
@@ -138,7 +143,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               // Form Fields
               Text(
-                'Personal Information',
+                l10n.personalInformation,
                 style: AppTextStyles.headlineSmall.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -149,7 +154,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               TextFormField(
                 controller: _usernameController,
                 decoration: InputDecoration(
-                  labelText: 'Username',
+                  labelText: l10n.username,
                   prefixIcon: const Icon(Icons.person),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -157,10 +162,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter a username';
+                    return l10n.pleaseEnterUsername;
                   }
                   if (value.length < 3) {
-                    return 'Username must be at least 3 characters';
+                    return l10n.usernameTooShort;
                   }
                   return null;
                 },
@@ -172,7 +177,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               TextFormField(
                 controller: _emailController,
                 decoration: InputDecoration(
-                  labelText: 'Email',
+                  labelText: l10n.email,
                   prefixIcon: const Icon(Icons.email),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -181,10 +186,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter an email';
+                    return l10n.pleaseEnterEmail;
                   }
                   if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    return 'Please enter a valid email';
+                    return l10n.pleaseEnterValidEmail;
                   }
                   return null;
                 },
@@ -196,16 +201,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _saveProfile,
+                  onPressed: () => _saveProfile(l10n),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Save Changes',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.saveChanges,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

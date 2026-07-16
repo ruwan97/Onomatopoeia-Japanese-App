@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
 import '../../data/models/onomatopoeia_model.dart';
 import 'onomatopoeia_details_page.dart';
+
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class CategoryDetailPage extends StatefulWidget {
   final String categoryName;
@@ -58,6 +61,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<OnomatopoeiaProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
     final categoryItems = provider.onomatopoeiaList
         .where((item) => item.category == widget.categoryName)
         .toList();
@@ -65,12 +69,12 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
 
     return Scaffold(
       appBar: AppBarCustom(
-        title: widget.categoryName,
+        title: CategoryHelper.getLocalizedCategoryName(widget.categoryName, l10n),
         showBackButton: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            onPressed: () => _showSearchDialog(),
+            onPressed: () => _showSearchDialog(l10n),
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.sort),
@@ -78,11 +82,11 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
               setState(() => _sortBy = value);
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'default', child: Text('Default')),
-              const PopupMenuItem(value: 'japanese_asc', child: Text('A-Z Japanese')),
-              const PopupMenuItem(value: 'difficulty_asc', child: Text('Easy First')),
-              const PopupMenuItem(value: 'difficulty_desc', child: Text('Hard First')),
-              const PopupMenuItem(value: 'popularity_desc', child: Text('Most Popular')),
+              PopupMenuItem(value: 'default', child: Text(l10n.defaultSort)),
+              PopupMenuItem(value: 'japanese_asc', child: Text(l10n.japaneseAsc)),
+              PopupMenuItem(value: 'difficulty_asc', child: Text(l10n.difficultyAsc)),
+              PopupMenuItem(value: 'difficulty_desc', child: Text(l10n.difficultyDesc)),
+              PopupMenuItem(value: 'popularity_desc', child: Text(l10n.popularityDesc)),
             ],
           ),
         ],
@@ -98,15 +102,15 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  widget.categoryColor.withOpacity(0.8),
-                  widget.categoryColor.withOpacity(0.4),
+                  widget.categoryColor.withValues(alpha: 0.8),
+                  widget.categoryColor.withValues(alpha: 0.4),
                 ],
               ),
             ),
             child: Column(
               children: [
                 Text(
-                  widget.categoryName,
+                  CategoryHelper.getLocalizedCategoryName(widget.categoryName, l10n),
                   style: AppTextStyles.headlineLarge.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -114,9 +118,9 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${categoryItems.length} words',
+                  '${categoryItems.length} ${l10n.words}',
                   style: AppTextStyles.bodyLarge.copyWith(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
               ],
@@ -129,7 +133,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
             child: Row(
               children: [
                 Text(
-                  '${filteredItems.length} results',
+                  '${filteredItems.length} ${l10n.results}',
                   style: AppTextStyles.bodyMedium.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -137,7 +141,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                 const Spacer(),
                 if (_searchQuery.isNotEmpty)
                   Chip(
-                    label: Text('Search: $_searchQuery'),
+                    label: Text('${l10n.search}: $_searchQuery'),
                     onDeleted: () {
                       setState(() => _searchQuery = '');
                     },
@@ -160,7 +164,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No words found',
+                    l10n.noWordsFound,
                     style: AppTextStyles.headlineSmall.copyWith(
                       color: Colors.grey.shade600,
                     ),
@@ -173,7 +177,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                         _sortBy = 'default';
                       });
                     },
-                    child: const Text('Clear Filters'),
+                    child: Text(l10n.clearFilters),
                   ),
                 ],
               ),
@@ -220,7 +224,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _getDifficultyColor(item.difficulty).withOpacity(0.1),
+                  color: _getDifficultyColor(item.difficulty).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -281,7 +285,7 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: widget.categoryColor.withOpacity(0.1),
+                  color: widget.categoryColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
@@ -310,32 +314,32 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     }
   }
 
-  void _showSearchDialog() {
+  void _showSearchDialog(AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (context) {
         String tempQuery = _searchQuery;
         return AlertDialog(
-          title: const Text('Search in Category'),
+          title: Text(l10n.searchInCategory),
           content: TextField(
             autofocus: true,
-            decoration: const InputDecoration(
-              hintText: 'Enter Japanese, Romaji, or meaning...',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: l10n.enterSearchTerms,
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (value) => tempQuery = value,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () {
                 setState(() => _searchQuery = tempQuery);
                 Navigator.pop(context);
               },
-              child: const Text('Search'),
+              child: Text(l10n.search),
             ),
           ],
         );

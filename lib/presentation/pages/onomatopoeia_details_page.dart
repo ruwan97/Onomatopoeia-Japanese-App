@@ -6,6 +6,9 @@ import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
+
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class OnomatopoeiaDetailsPage extends StatefulWidget {
   final Onomatopoeia onomatopoeia;
@@ -43,8 +46,6 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
   }
 
   Future<void> _playAudio() async {
-    // For this version, if we know audio is missing or it fails
-    // we show a proper message to the user.
     if (_isPlaying) {
       await _audioPlayer.stop();
       if (mounted) setState(() => _isPlaying = false);
@@ -54,8 +55,6 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
     setState(() => _isLoadingSound = true);
 
     try {
-      // In a real-world app, you might check if the file exists first.
-      // For now, we try to play and catch the error to show a friendly message.
       await _audioPlayer.play(AssetSource(widget.onomatopoeia.soundPath));
 
       setState(() {
@@ -76,23 +75,22 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
   }
 
   void _showAudioMissingDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.info_outline, color: AppColors.doraemonBlue),
-            SizedBox(width: 10),
-            Text('Audio Coming Soon'),
+            const Icon(Icons.info_outline, color: AppColors.doraemonBlue),
+            const SizedBox(width: 10),
+            Text(l10n.audioComingSoon),
           ],
         ),
-        content: const Text(
-          'We are currently recording high-quality audio for this word. It will be available in the next app update!',
-        ),
+        content: Text(l10n.audioComingSoonDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Got it'),
+            child: Text(l10n.gotIt),
           ),
         ],
       ),
@@ -101,6 +99,7 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
 
   void _toggleFavorite() {
     final provider = Provider.of<OnomatopoeiaProvider>(context, listen: false);
+    final l10n = AppLocalizations.of(context)!;
     provider.toggleFavorite(widget.onomatopoeia.id);
     setState(() {
       _isFavorite = !_isFavorite;
@@ -108,7 +107,7 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_isFavorite ? 'Added to favorites' : 'Removed from favorites'),
+        content: Text(_isFavorite ? l10n.addedToFavorites : l10n.removedFromFavorites),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -118,16 +117,18 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
 
   Future<void> _shareOnomatopoeia() async {
     final onomatopoeia = widget.onomatopoeia;
+    final l10n = AppLocalizations.of(context)!;
+    final localizedCategory = CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n);
     final String shareText = '''
 📚 Learn Japanese Onomatopoeia! 🇯🇵
 
 🔊 Word: ${onomatopoeia.japanese} (${onomatopoeia.romaji})
-📖 Meaning: ${onomatopoeia.meaning}
-📂 Category: ${onomatopoeia.category}
+📖 ${l10n.meaning}: ${onomatopoeia.meaning}
+📂 ${l10n.categories}: $localizedCategory
 
-📝 Example: ${onomatopoeia.exampleSentence}
+📝 ${l10n.exampleSentence}: ${onomatopoeia.exampleSentence}
 ━━━━━━━━━━━━━━━━━━━━━
-Download Japanese Onomatopoeia App to learn more!
+Download Onomatopoeia App to learn more!
     ''';
 
     await Share.share(shareText, subject: 'Learn ${onomatopoeia.japanese}');
@@ -174,6 +175,7 @@ Download Japanese Onomatopoeia App to learn more!
   @override
   Widget build(BuildContext context) {
     final categoryColor = _getCategoryColor(widget.onomatopoeia.category);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: CustomScrollView(
@@ -189,14 +191,14 @@ Download Japanese Onomatopoeia App to learn more!
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [categoryColor, categoryColor.withOpacity(0.7)],
+                    colors: [categoryColor, categoryColor.withValues(alpha: 0.7)],
                   ),
                 ),
                 child: Center(
                   child: Icon(
                     _getCategoryIcon(widget.onomatopoeia.category),
                     size: 80,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -240,21 +242,21 @@ Download Japanese Onomatopoeia App to learn more!
                           color: _isFavorite ? Colors.red : categoryColor,
                         ),
                         style: IconButton.styleFrom(
-                          backgroundColor: categoryColor.withOpacity(0.1),
+                          backgroundColor: categoryColor.withValues(alpha: 0.1),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 32),
                   _buildSectionCard(
-                    title: 'Meaning',
+                    title: l10n.meaning,
                     content: widget.onomatopoeia.meaning,
                     icon: Icons.lightbulb_outline,
                     color: categoryColor,
                   ),
                   const SizedBox(height: 20),
                   _buildSectionCard(
-                    title: 'Example Sentence',
+                    title: l10n.exampleSentence,
                     content: widget.onomatopoeia.exampleSentence,
                     subtitle: widget.onomatopoeia.exampleTranslation,
                     icon: Icons.chat_bubble_outline,
@@ -267,7 +269,7 @@ Download Japanese Onomatopoeia App to learn more!
                       icon: _isLoadingSound 
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : Icon(_isPlaying ? Icons.stop : Icons.volume_up),
-                      label: Text(_isPlaying ? 'Stop Audio' : 'Listen Pronunciation'),
+                      label: Text(_isPlaying ? l10n.stopAudio : l10n.listenPronunciation),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: categoryColor,
                         foregroundColor: Colors.white,
@@ -288,7 +290,7 @@ Download Japanese Onomatopoeia App to learn more!
           child: OutlinedButton.icon(
             onPressed: _shareOnomatopoeia,
             icon: const Icon(Icons.share),
-            label: const Text('Share with Friends'),
+            label: Text(l10n.shareWithFriends),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -312,9 +314,9 @@ Download Japanese Onomatopoeia App to learn more!
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.1)),
+        border: Border.all(color: color.withValues(alpha: 0.1)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: Column(

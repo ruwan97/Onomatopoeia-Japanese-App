@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
-import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.dart';
 import 'package:onomatopoeia_app/presentation/pages/category_detail_page.dart';
 
+import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
 
 class CategoryPage extends StatefulWidget {
@@ -52,6 +52,7 @@ class _CategoryPageState extends State<CategoryPage> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<OnomatopoeiaProvider>(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final Map<String, int> categoryCounts = {};
     for (var category in _categories) {
@@ -61,8 +62,8 @@ class _CategoryPageState extends State<CategoryPage> {
     }
 
     return Scaffold(
-      appBar: const AppBarCustom(
-        title: 'Categories',
+      appBar: AppBarCustom(
+        title: l10n.categories,
         showBackButton: false,
       ),
       body: _isLoading
@@ -80,14 +81,14 @@ class _CategoryPageState extends State<CategoryPage> {
                 itemBuilder: (context, index) {
                   final category = _categories[index];
                   final count = categoryCounts[category.name] ?? 0;
-                  return _buildCategoryCard(category, count);
+                  return _buildCategoryCard(category, count, l10n);
                 },
               ),
             ),
     );
   }
 
-  Widget _buildCategoryCard(CategoryModel category, int count) {
+  Widget _buildCategoryCard(CategoryModel category, int count, AppLocalizations l10n) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -138,7 +139,7 @@ class _CategoryPageState extends State<CategoryPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  category.name,
+                  CategoryHelper.getLocalizedCategoryName(category.name, l10n),
                   style: AppTextStyles.bodyLarge.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
@@ -147,7 +148,7 @@ class _CategoryPageState extends State<CategoryPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$count words',
+                  '$count ${l10n.words}',
                   style: AppTextStyles.caption.copyWith(
                     color: category.color,
                     fontWeight: FontWeight.bold,
