@@ -266,14 +266,13 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
       width: double.infinity,
       height: 200,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppColors.skyGradient,
+        borderRadius: BorderRadius.circular(40),
         boxShadow: [
           BoxShadow(
-            color: _getColorWithOpacity(AppColors.primary, 0.3),
-            blurRadius: 15,
-            spreadRadius: 2,
-            offset: const Offset(0, 4),
+            color: _getColorWithOpacity(AppColors.doraemonBlue, 0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -285,9 +284,9 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
               widget.japanese,
               textAlign: TextAlign.center,
               style: AppTextStyles.japaneseLarge.copyWith(
-                fontSize: 42,
+                fontSize: 48,
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(height: 8),
@@ -295,7 +294,7 @@ class _LearningFlipCardState extends State<LearningFlipCard> {
               widget.romaji,
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyLarge.copyWith(
-                color: _getColorWithOpacity(Colors.white, 0.8),
+                color: _getColorWithOpacity(Colors.white, 0.9),
                 fontStyle: FontStyle.italic,
               ),
             ),

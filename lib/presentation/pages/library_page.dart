@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/loading_indicator.dart';
 import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
+import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
 import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 import 'onomatopoeia_details_page.dart';
 
@@ -37,6 +37,7 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     final onomatopoeiaProvider = Provider.of<OnomatopoeiaProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final tabs = [
       l10n.favorites,
@@ -46,23 +47,30 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent, 
       appBar: AppBarCustom(title: l10n.myLibrary, showBackButton: false),
       body: onomatopoeiaProvider.isLoading
           ? const LoadingIndicator()
           : Column(
               children: [
-                _buildUserStatsCard(userProvider),
+                _buildUserStatsCard(userProvider, onomatopoeiaProvider),
                 Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+                    color: isDark ? Colors.grey.shade900 : Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10)],
                   ),
                   child: TabBar(
                     controller: _tabController,
                     tabs: tabs.map((tab) => Tab(text: tab)).toList(),
                     labelColor: AppColors.doraemonBlue,
                     indicatorColor: AppColors.doraemonBlue,
-                    isScrollable: true,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    isScrollable: false, 
+                    labelPadding: EdgeInsets.zero,
+                    labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    unselectedLabelColor: Colors.grey,
                   ),
                 ),
                 Expanded(
@@ -81,14 +89,17 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildUserStatsCard(UserProvider userProvider) {
+  Widget _buildUserStatsCard(UserProvider userProvider, OnomatopoeiaProvider onomatopoeiaProvider) {
     final l10n = AppLocalizations.of(context)!;
+    final favoriteCount = onomatopoeiaProvider.getFavorites().length; 
+
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [AppColors.doraemonLightBlue, AppColors.doraemonBlue]),
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppColors.skyGradient,
+        borderRadius: BorderRadius.circular(35),
+        boxShadow: [BoxShadow(color: AppColors.doraemonBlue.withValues(alpha: 0.2), blurRadius: 15, offset: const Offset(0, 5))],
       ),
       child: Column(
         children: [
@@ -98,30 +109,35 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.learningProgress, style: const TextStyle(color: Colors.white)),
-                  Text('${l10n.level} ${userProvider.userLevel}', style: AppTextStyles.headlineMedium.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                  Text(l10n.learningProgress, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                  Text('${l10n.level} ${userProvider.userLevel}', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
                 ],
               ),
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: Colors.white,
-                child: Text('${userProvider.totalMastery.round()}%', style: const TextStyle(color: AppColors.doraemonBlue, fontWeight: FontWeight.bold)),
+              Container(
+                width: 50, height: 50,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: Text('${userProvider.totalMastery.round()}%', style: const TextStyle(color: AppColors.doraemonBlue, fontWeight: FontWeight.w900, fontSize: 14)),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          LinearProgressIndicator(
-            value: userProvider.totalMastery / 100,
-            backgroundColor: Colors.white.withAlpha(50),
-            color: Colors.white,
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: userProvider.totalMastery / 100,
+              minHeight: 6,
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatItem(l10n.words, '${userProvider.learnedWords}', Icons.book),
-              _buildStatItem(l10n.favorites, '${userProvider.favoriteCount}', Icons.favorite),
-              _buildStatItem(l10n.streak, '${userProvider.streakDays}', Icons.local_fire_department),
+              _buildStatItem(l10n.words, '${userProvider.learnedWords}', Icons.auto_stories_rounded),
+              _buildStatItem(l10n.favorites, '$favoriteCount', Icons.favorite_rounded),
+              _buildStatItem(l10n.streak, '${userProvider.streakDays}', Icons.stars_rounded),
             ],
           ),
         ],
@@ -133,8 +149,9 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     return Column(
       children: [
         Icon(icon, color: Colors.white, size: 20),
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        Text(label, style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 12)),
+        const SizedBox(height: 2),
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10, fontWeight: FontWeight.bold)),
       ],
     );
   }
@@ -144,73 +161,110 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     final l10n = AppLocalizations.of(context)!;
     if (favorites.isEmpty) return _buildEmptyState(l10n.noFavorites, Icons.favorite_border);
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
       itemCount: favorites.length,
-      itemBuilder: (context, index) => _buildLibraryItem(favorites[index], provider),
+      itemBuilder: (context, index) => _buildLibraryItem(favorites[index]),
     );
   }
 
   Widget _buildHistoryTab(OnomatopoeiaProvider provider) {
     final history = provider.onomatopoeiaList.where((item) => item.viewCount > 0).toList()..sort((a, b) => b.viewCount.compareTo(a.viewCount));
     final l10n = AppLocalizations.of(context)!;
-    if (history.isEmpty) return _buildEmptyState(l10n.noHistory, Icons.history);
+    if (history.isEmpty) return _buildEmptyState(l10n.noHistory, Icons.history_rounded);
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
       itemCount: history.length,
-      itemBuilder: (context, index) => _buildLibraryItem(history[index], provider),
+      itemBuilder: (context, index) => _buildLibraryItem(history[index]),
     );
   }
 
   Widget _buildPracticeTab(OnomatopoeiaProvider provider) {
     final practice = provider.getPracticeHistory();
     final l10n = AppLocalizations.of(context)!;
-    if (practice.isEmpty) return _buildEmptyState(l10n.noPractice, Icons.school);
+    if (practice.isEmpty) return _buildEmptyState(l10n.noPractice, Icons.school_rounded);
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
       itemCount: practice.length,
-      itemBuilder: (context, index) => _buildLibraryItem(practice[index], provider),
+      itemBuilder: (context, index) => _buildLibraryItem(practice[index]),
     );
   }
 
   Widget _buildMasteredTab(OnomatopoeiaProvider provider) {
     final mastered = provider.getMasteredWords();
     final l10n = AppLocalizations.of(context)!;
-    if (mastered.isEmpty) return _buildEmptyState(l10n.noMastered, Icons.emoji_events);
+    if (mastered.isEmpty) return _buildEmptyState(l10n.noMastered, Icons.emoji_events_rounded);
     return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 16, mainAxisSpacing: 16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, 
+        crossAxisSpacing: 16, 
+        mainAxisSpacing: 16, 
+        childAspectRatio: 0.9, // Improved ratio
+      ),
       itemCount: mastered.length,
       itemBuilder: (context, index) => _buildMasteredCard(mastered[index]),
     );
   }
 
-  Widget _buildLibraryItem(Onomatopoeia item, OnomatopoeiaProvider provider) {
-    return Card(
+  Widget _buildLibraryItem(Onomatopoeia item) {
+    final color = CategoryHelper.getCategoryColor(item.category);
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 2),
+      ),
       child: ListTile(
-        title: Text(item.japanese, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(item.meaning),
-        trailing: const Icon(Icons.chevron_right),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+          child: Icon(CategoryHelper.getCategoryIcon(item.category), color: color, size: 18),
+        ),
+        title: Text(item.japanese, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark, fontSize: 16)),
+        subtitle: Text(item.meaning, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Colors.grey),
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => OnomatopoeiaDetailsPage(onomatopoeia: item))),
       ),
     );
   }
 
   Widget _buildMasteredCard(Onomatopoeia item) {
-    return Card(
-      color: Colors.green.withAlpha(20),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3), width: 3),
+        boxShadow: [BoxShadow(color: AppColors.success.withValues(alpha: 0.05), blurRadius: 10)],
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.check_circle, color: Colors.green),
-          Text(item.japanese, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-          Text(item.meaning, textAlign: TextAlign.center, maxLines: 1),
+          const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 28),
+          const SizedBox(height: 8),
+          Text(item.japanese, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.textDark), textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(item.meaning, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textMedium)),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildEmptyState(String message, IconData icon) {
-    return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 64, color: Colors.grey), Text(message)]));
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center, 
+        children: [
+          Icon(icon, size: 60, color: AppColors.doraemonBlue.withValues(alpha: 0.15)), 
+          const SizedBox(height: 12),
+          Text(message, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textMedium, fontSize: 14))
+        ]
+      )
+    );
   }
 }

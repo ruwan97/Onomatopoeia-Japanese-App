@@ -74,7 +74,7 @@ class Onomatopoeia extends Equatable {
   @HiveField(22)
   final int practiceCount;
 
-  Onomatopoeia({
+  const Onomatopoeia({
     required this.id,
     required this.japanese,
     required this.romaji,

@@ -1483,6 +1483,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent'**
   String get recent;
+
+  /// No description provided for @quitQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Quiz?'**
+  String get quitQuiz;
+
+  /// No description provided for @quitQuizConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress in this session will not be saved.'**
+  String get quitQuizConfirm;
+
+  /// No description provided for @quit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get quit;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate

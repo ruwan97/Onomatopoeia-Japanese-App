@@ -229,5 +229,9 @@
   "highestDifficulty": "難易度が高い順",
   "mostViewed": "閲覧数が多い順",
   "newlyAdded": "新しく追加された順",
-  "recent": "最新"
+  "recent": "最新",
+  "quitQuiz": "クイズを終了しますか？",
+  "quitQuizConfirm": "このセッションの進捗は保存されません。",
+  "quit": "終了",
+  "back": "戻る"
 }
