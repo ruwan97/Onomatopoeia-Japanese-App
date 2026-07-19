@@ -1,56 +1,47 @@
-name: Flutter CI/CD
+name: Flutter CI
 
 on:
-  push:
-    branches: [ main, master ]
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - dev
+      - release
+      - main
+
+  push:
+    branches:
+      - dev
+      - release
+      - main
+
 
 jobs:
-  build:
+  flutter_test:
+
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
 
-      - name: Setup Java
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'zulu'
-          java-version: '17'
+      - name: Checkout code
+        uses: actions/checkout@v4
+
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.5'
-          channel: 'stable'
+          flutter-version: 'stable'
+
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Run build_runner
-        run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Run analyzer
+      - name: Analyze code
         run: flutter analyze
+
 
       - name: Run tests
         run: flutter test
 
+
       - name: Build APK
-        run: flutter build apk --release
-
-      - name: Build App Bundle
-        run: flutter build appbundle
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v3
-        with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-
-      - name: Upload App Bundle
-        uses: actions/upload-artifact@v3
-        with:
-          name: release-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+        run: flutter build apk --debug
