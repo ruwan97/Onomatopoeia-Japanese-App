@@ -29,7 +29,8 @@ class UserProvider extends ChangeNotifier {
       );
       _saveUser();
     } else {
-      _updateStreak();
+      _user = _user!.updateStreak().copyWith(lastLogin: DateTime.now());
+      _saveUser();
     }
     notifyListeners();
   }
@@ -44,18 +45,14 @@ class UserProvider extends ChangeNotifier {
   int get userLevel => _user?.level ?? 1;
   int get experience => _user?.experience ?? 0;
   double get levelProgress => _user?.levelProgress ?? 0.0;
-  
-  // Return percentage (0-100) for UI compatibility
   double get totalMastery => (_user?.totalMastery ?? 0.0) * 100;
-  
-  DateTime get lastLogin => _user?.lastLogin ?? DateTime.now();
   Map<String, dynamic> get preferences => _user?.preferences ?? {};
 
   Locale? get locale {
     final lang = preferences['language'] ?? 'system';
     if (lang == 'en') return const Locale('en');
     if (lang == 'ja') return const Locale('ja');
-    return null; // System default
+    return null; 
   }
 
   Map<String, dynamic> getUserStats() {
@@ -77,7 +74,7 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  // Update methods
+  // Methods added back for edit profile
   void updateUsername(String newUsername) {
     if (_user != null) {
       _user = _user!.copyWith(username: newUsername);
@@ -94,6 +91,14 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
+  void updateProfileImage(String? path) {
+    if (_user != null) {
+      _user = _user!.copyWith(profileImageUrl: path);
+      _saveUser();
+      notifyListeners();
+    }
+  }
+
   void incrementLearnedWords() {
     if (_user != null) {
       _user = _user!.incrementWordsLearned();
@@ -102,36 +107,9 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  void updateFavoriteCount(int count) {
+  void addExp(int amount) {
     if (_user != null) {
-      _user = _user!.copyWith(totalFavorites: count);
-      _saveUser();
-      notifyListeners();
-    }
-  }
-
-  void updateCategoryProgress(String category, int progress) {
-    if (_user != null) {
-      final newProgress = Map<String, int>.from(_user!.categoryProgress);
-      newProgress[category] = progress;
-      _user = _user!.copyWith(categoryProgress: newProgress);
-      _saveUser();
-      notifyListeners();
-    }
-  }
-
-  void _updateStreak() {
-    if (_user != null) {
-      _user = _user!.updateStreak().copyWith(lastLogin: DateTime.now());
-      _saveUser();
-    }
-  }
-
-  void updatePreference(String key, dynamic value) {
-    if (_user != null) {
-      final newPrefs = Map<String, dynamic>.from(_user!.preferences);
-      newPrefs[key] = value;
-      _user = _user!.copyWith(preferences: newPrefs);
+      _user = _user!.addExperience(amount);
       _saveUser();
       notifyListeners();
     }
@@ -144,12 +122,16 @@ class UserProvider extends ChangeNotifier {
     if (_user == null) return;
 
     final stats = Map<String, dynamic>.from(_user!.studyStats);
-    
+    int expToAdd = 0;
+
     if (correctAnswer != null) {
       if (correctAnswer) {
         stats['correctAnswers'] = (stats['correctAnswers'] ?? 0) + 1;
+        expToAdd += 20; 
+        incrementLearnedWords();
       } else {
         stats['incorrectAnswers'] = (stats['incorrectAnswers'] ?? 0) + 1;
+        expToAdd += 5; 
       }
       
       final num correct = stats['correctAnswers'] ?? 0;
@@ -161,9 +143,10 @@ class UserProvider extends ChangeNotifier {
 
     if (quizCompleted == true) {
       stats['quizzesCompleted'] = (stats['quizzesCompleted'] ?? 0) + 1;
+      expToAdd += 100;
     }
 
-    _user = _user!.copyWith(studyStats: stats);
+    _user = _user!.addExperience(expToAdd).copyWith(studyStats: stats);
     _saveUser();
     notifyListeners();
   }
@@ -171,5 +154,15 @@ class UserProvider extends ChangeNotifier {
   Future<void> resetData() async {
     await _box.delete(_userKey);
     _loadUser();
+  }
+
+  void updatePreference(String key, dynamic value) {
+    if (_user != null) {
+      final newPrefs = Map<String, dynamic>.from(_user!.preferences);
+      newPrefs[key] = value;
+      _user = _user!.copyWith(preferences: newPrefs);
+      _saveUser();
+      notifyListeners();
+    }
   }
 }

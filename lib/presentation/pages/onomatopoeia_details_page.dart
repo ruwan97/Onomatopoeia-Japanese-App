@@ -128,7 +128,6 @@ class _OnomatopoeiaDetailsPageState extends State<OnomatopoeiaDetailsPage> {
 
 📝 ${l10n.exampleSentence}: ${onomatopoeia.exampleSentence}
 ━━━━━━━━━━━━━━━━━━━━━
-Download Onomatopoeia App to learn more!
     ''';
 
     await Share.share(shareText, subject: 'Learn ${onomatopoeia.japanese}');

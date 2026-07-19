@@ -4,7 +4,7 @@ import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 void main() {
   group('OnomatopoeiaModel', () {
     test('masteryPercentage returns correct value', () {
-      final item = Onomatopoeia(
+      const item = Onomatopoeia(
         id: '1',
         japanese: 'goro goro',
         romaji: 'gorogoro',
@@ -15,11 +15,11 @@ void main() {
         exampleTranslation: '',
         soundType: '',
         usageContext: '',
-        similarWords: const [],
+        similarWords: [],
         soundPath: '',
         difficulty: 1,
         imagePath: '',
-        tags: const [],
+        tags: [],
         addedDate: '2023-01-01',
         quizAttempts: 10,
         correctAnswers: 7,
@@ -29,7 +29,7 @@ void main() {
     });
 
     test('masteryPercentage returns 0 if no attempts', () {
-      final item = Onomatopoeia(
+      const item = Onomatopoeia(
         id: '2',
         japanese: 'pika pika',
         romaji: 'pikapika',
@@ -40,11 +40,11 @@ void main() {
         exampleTranslation: '',
         soundType: '',
         usageContext: '',
-        similarWords: const [],
+        similarWords: [],
         soundPath: '',
         difficulty: 1,
         imagePath: '',
-        tags: const [],
+        tags: [],
         addedDate: '2023-01-01',
         quizAttempts: 0,
         correctAnswers: 0,

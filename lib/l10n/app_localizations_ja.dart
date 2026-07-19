@@ -716,4 +716,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recent => '最新';
+
+  @override
+  String get quitQuiz => 'クイズを終了しますか？';
+
+  @override
+  String get quitQuizConfirm => 'このセッションの進捗は保存されません。';
+
+  @override
+  String get quit => '終了';
+
+  @override
+  String get back => '戻る';
 }

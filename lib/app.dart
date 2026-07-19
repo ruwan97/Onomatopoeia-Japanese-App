@@ -11,6 +11,7 @@ import 'package:onomatopoeia_app/presentation/pages/profile_page.dart';
 import 'package:onomatopoeia_app/presentation/pages/quiz_menu_page.dart';
 import 'package:onomatopoeia_app/presentation/pages/category_page.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/bottom_nav_bar.dart';
+import 'package:onomatopoeia_app/presentation/widgets/common/cute_wallpaper_wrapper.dart';
 
 class OnomatopoeiaApp extends StatelessWidget {
   const OnomatopoeiaApp({super.key});
@@ -71,9 +72,11 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
+      body: CuteWallpaperWrapper(
+        child: IndexedStack(
+          index: _currentIndex,
+          children: _pages,
+        ),
       ),
       bottomNavigationBar: BottomNavBar(
         currentIndex: _currentIndex,

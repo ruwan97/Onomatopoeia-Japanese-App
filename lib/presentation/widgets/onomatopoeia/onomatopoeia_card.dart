@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:like_button/like_button.dart';
-import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
+import 'package:onomatopoeia_app/core/themes/app_colors.dart';
 import 'package:onomatopoeia_app/data/models/onomatopoeia_model.dart';
 import 'package:onomatopoeia_app/data/providers/onomatopoeia_provider.dart';
 import 'package:onomatopoeia_app/presentation/pages/onomatopoeia_details_page.dart';
 import 'package:onomatopoeia_app/presentation/widgets/onomatopoeia/audio_player_widget.dart';
-
 import 'package:onomatopoeia_app/core/utils/helpers/category_helper.dart';
-import 'package:onomatopoeia_app/l10n/app_localizations.dart';
 
 class OnomatopoeiaCard extends StatelessWidget {
   final Onomatopoeia onomatopoeia;
@@ -18,211 +16,91 @@ class OnomatopoeiaCard extends StatelessWidget {
     required this.onomatopoeia,
   });
 
-  // Helper method to get color with opacity
-  Color _getColorWithOpacity(Color color, double opacity) {
-    return color.withValues(alpha: opacity);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-    final onSurfaceColor = Theme.of(context).colorScheme.onSurface;
-    final l10n = AppLocalizations.of(context)!;
+    final color = CategoryHelper.getCategoryColor(onomatopoeia.category);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 3),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: isDark ? 0.2 : 0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => OnomatopoeiaDetailsPage(onomatopoeia: onomatopoeia),
-            ),
-          );
-        },
+        onTap: () => Navigator.push(
+          context, 
+          MaterialPageRoute(builder: (context) => OnomatopoeiaDetailsPage(onomatopoeia: onomatopoeia))
+        ),
+        borderRadius: BorderRadius.circular(40),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(20),
+          child: Row(
             children: [
-              // Header Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Japanese Text
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          onomatopoeia.japanese,
-                          style: AppTextStyles.japaneseLarge.copyWith(
-                            color: primaryColor,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          onomatopoeia.romaji,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: _getColorWithOpacity(primaryColor, 0.7),
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Favorite Button
-                  LikeButton(
-                    size: 30,
-                    isLiked: onomatopoeia.isFavorite,
-                    likeBuilder: (isLiked) {
-                      return Icon(
-                        isLiked ? Icons.favorite : Icons.favorite_border,
-                        color: isLiked ? Colors.red : _getColorWithOpacity(onSurfaceColor, 0.6),
-                        size: 30,
-                      );
-                    },
-                    onTap: (isLiked) async {
-                      Provider.of<OnomatopoeiaProvider>(context, listen: false)
-                          .toggleFavorite(onomatopoeia.id);
-                      return !isLiked;
-                    },
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // Meaning
-              Text(
-                onomatopoeia.meaning,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Example Sentence
+              // Audio Button
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                width: 50, height: 50,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
+                child: AudioPlayerWidget(
+                  soundPath: onomatopoeia.soundPath, 
+                  color: color,
                 ),
+              ),
+              const SizedBox(width: 20),
+
+              // Main Info
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${l10n.example}:',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
+                      onomatopoeia.japanese,
+                      style: TextStyle(
+                        fontSize: 24, 
+                        fontWeight: FontWeight.w900, 
+                        color: isDark ? Colors.white : AppColors.textBlack
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      onomatopoeia.exampleSentence,
-                      style: AppTextStyles.bodyMedium,
-                    ),
-                    if (onomatopoeia.exampleTranslation.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        onomatopoeia.exampleTranslation,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: _getColorWithOpacity(onSurfaceColor, 0.6),
-                          fontStyle: FontStyle.italic,
-                        ),
+                      onomatopoeia.meaning,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14, 
+                        color: isDark ? Colors.white70 : AppColors.textMedium,
+                        fontWeight: FontWeight.w700
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 16),
-
-              // Footer Row
-              Row(
-                children: [
-                  // Audio Player
-                  AudioPlayerWidget(soundPath: onomatopoeia.soundPath),
-
-                  const Spacer(),
-
-                  // Category Chip
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _getColorWithOpacity(primaryColor, 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      CategoryHelper.getLocalizedCategoryName(onomatopoeia.category, l10n),
-                      style: AppTextStyles.buttonSmall.copyWith(
-                        color: primaryColor,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 8),
-
-                  // Difficulty Indicator
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _getColorWithOpacity(
-                          _getDifficultyColor(onomatopoeia.difficulty), 0.1
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.school,
-                          size: 14,
-                          color: _getDifficultyColor(onomatopoeia.difficulty),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${l10n.level} ${onomatopoeia.difficulty}',
-                          style: AppTextStyles.buttonSmall.copyWith(
-                            color: _getDifficultyColor(onomatopoeia.difficulty),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              // Favorite Button
+              LikeButton(
+                size: 32,
+                isLiked: onomatopoeia.isFavorite,
+                likeBuilder: (isLiked) => Icon(
+                  isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: isLiked ? AppColors.doraemonRed : (isDark ? Colors.white24 : Colors.grey.shade300),
+                  size: 32,
+                ),
+                onTap: (isLiked) async {
+                  Provider.of<OnomatopoeiaProvider>(context, listen: false).toggleFavorite(onomatopoeia.id);
+                  return !isLiked;
+                },
               ),
             ],
           ),
         ),
       ),
     );
-  }
-
-  Color _getDifficultyColor(int difficulty) {
-    switch (difficulty) {
-      case 1:
-        return Colors.green;
-      case 2:
-        return Colors.lightGreen;
-      case 3:
-        return Colors.yellow;
-      case 4:
-        return Colors.orange;
-      case 5:
-        return Colors.red;
-      default:
-        return Colors.grey;
-    }
   }
 }

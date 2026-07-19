@@ -267,5 +267,9 @@
   "highestDifficulty": "Highest difficulty",
   "mostViewed": "Most viewed",
   "newlyAdded": "Newly added",
-  "recent": "Recent"
+  "recent": "Recent",
+  "quitQuiz": "Quit Quiz?",
+  "quitQuizConfirm": "Your progress in this session will not be saved.",
+  "quit": "Quit",
+  "back": "Back"
 }

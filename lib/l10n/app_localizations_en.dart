@@ -724,4 +724,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recent => 'Recent';
+
+  @override
+  String get quitQuiz => 'Quit Quiz?';
+
+  @override
+  String get quitQuizConfirm =>
+      'Your progress in this session will not be saved.';
+
+  @override
+  String get quit => 'Quit';
+
+  @override
+  String get back => 'Back';
 }

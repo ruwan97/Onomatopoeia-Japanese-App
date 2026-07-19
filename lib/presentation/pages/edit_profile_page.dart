@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:onomatopoeia_app/core/themes/app_text_styles.dart';
 import 'package:onomatopoeia_app/data/providers/user_provider.dart';
 import 'package:onomatopoeia_app/presentation/widgets/common/app_bar_custom.dart';
@@ -17,6 +19,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late TextEditingController _usernameController;
   late TextEditingController _emailController;
   final _formKey = GlobalKey<FormState>();
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
@@ -48,6 +51,28 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
         );
         Navigator.pop(context);
+      }
+    }
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 75,
+      );
+
+      if (image != null && mounted) {
+        Provider.of<UserProvider>(context, listen: false)
+            .updateProfileImage(image.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error picking image')),
+        );
       }
     }
   }
@@ -88,18 +113,23 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   .colorScheme
                                   .primary
                                   .withValues(alpha: 0.1),
-                              child: Text(
-                                userProvider.username.isNotEmpty
-                                    ? userProvider.username
-                                        .substring(0, userProvider.username.length >= 2 ? 2 : 1)
-                                        .toUpperCase()
-                                    : '?',
-                                style: AppTextStyles.headlineLarge.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              backgroundImage: userProvider.user?.profileImageUrl != null
+                                  ? FileImage(File(userProvider.user!.profileImageUrl!))
+                                  : null,
+                              child: userProvider.user?.profileImageUrl == null
+                                  ? Text(
+                                      userProvider.username.isNotEmpty
+                                          ? userProvider.username
+                                              .substring(0, userProvider.username.length >= 2 ? 2 : 1)
+                                              .toUpperCase()
+                                          : '?',
+                                      style: AppTextStyles.headlineLarge.copyWith(
+                                        color: Theme.of(context).colorScheme.primary,
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    )
+                                  : null,
                             );
                           },
                         ),
@@ -115,15 +145,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             child: IconButton(
                               icon: const Icon(Icons.camera_alt, size: 20),
                               color: Colors.white,
-                              onPressed: () {
-                                // TODO: Implement photo picker
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(l10n.comingSoonText),
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              },
+                              onPressed: _pickImage,
                             ),
                           ),
                         ),
@@ -131,9 +153,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     const SizedBox(height: 12),
                     TextButton(
-                      onPressed: () {
-                        // TODO: Implement photo picker
-                      },
+                      onPressed: _pickImage,
                       child: Text(l10n.changeProfilePicture),
                     ),
                   ],
