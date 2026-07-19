@@ -37,14 +37,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-
-    applicationVariants.all {
-        val variant = this
-        variant.outputs.all {
-            val output = this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
-            output.outputFileName = "Onomatopoeia_${variant.versionName}.apk"
-        }
-    }
 }
 
 flutter {
