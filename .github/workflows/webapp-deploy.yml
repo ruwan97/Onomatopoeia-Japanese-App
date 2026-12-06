@@ -25,6 +25,10 @@ concurrency:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    env:
+      # Deploy steps run only once the FIREBASE_SERVICE_ACCOUNT secret exists in this repo.
+      # Until then this workflow just builds (the live site is deployed from the portfolio repo).
+      HAS_FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     defaults:
       run:
         working-directory: webapp
@@ -42,7 +46,7 @@ jobs:
 
       # PRs get a temporary preview URL (expires in 7 days) posted as a comment.
       - name: Deploy preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: env.HAS_FIREBASE_KEY == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -53,7 +57,7 @@ jobs:
 
       # Pushes to main/master go live.
       - name: Deploy live
-        if: github.event_name != 'pull_request'
+        if: env.HAS_FIREBASE_KEY == 'true' && github.event_name != 'pull_request'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
