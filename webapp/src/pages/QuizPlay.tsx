@@ -5,6 +5,7 @@ import { ArrowRight, Check, Ear, Flame, RotateCcw, Volume2, X } from 'lucide-rea
 import { buildConfig, buildQuestions, MODES, type Question } from '@/lib/quiz';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { levelInfo, useAppStore, type QuizRecord } from '@/store/useAppStore';
+import Mascot from '@/components/Mascot';
 import { CategoryBadge, EmptyState, ProgressBar, Ring, SpeakButton, useJapaneseVoice, usePageTitle } from '@/components/ui';
 
 export default function QuizPlay() {
@@ -107,7 +108,8 @@ export default function QuizPlay() {
     return (
       <div className="mx-auto max-w-2xl">
         <div className="card animate-pop p-8 text-center">
-          <p className="jp text-4xl font-extrabold" style={{ color: meta.color }}>
+          <Mascot mood={pct === 100 ? 'wow' : pct >= 70 ? 'happy' : pct >= 40 ? 'neutral' : 'sad'} size={110} className="mx-auto" />
+          <p className="jp mt-2 text-4xl font-extrabold" style={{ color: meta.color }}>
             {pct === 100 ? 'パーフェクト!' : pct >= 70 ? 'すごい!' : pct >= 40 ? 'いいね!' : 'がんばって!'}
           </p>
           <div className="mt-6 flex justify-center">

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpenCheck, Brain, Flame, Layers, Search, Sparkles, Star, Zap } from 'lucide-react';
 import { CATEGORIES, SOUND_TYPES, WORDS, WORD_BY_ID, slug, wordOfTheDay } from '@/lib/data';
 import { levelInfo, useAppStore } from '@/store/useAppStore';
+import Mascot from '@/components/Mascot';
 import {
   CategoryBadge, CategoryIcon, DifficultyBadge, FavoriteButton, ProgressBar, SectionHeader, SoundTypeBadge,
   SpeakButton, WordCard, usePageTitle,
@@ -10,11 +11,9 @@ import {
 
 // [text, top %, left %, size rem, rotation°] — decorative background words
 const HERO_SAMPLES: [string, number, number, number, number][] = [
-  ['ワンワン', 8, 60, 2.2, -6],
-  ['キラキラ', 18, 80, 3.4, 8],
-  ['ドキドキ', 44, 64, 3, -4],
-  ['ふわふわ', 66, 82, 2.4, 6],
-  ['ザーザー', 78, 58, 2, -8],
+  ['ワンワン', 8, 56, 2.2, -6],
+  ['キラキラ', 6, 78, 3, 8],
+  ['ドキドキ', 40, 54, 2.6, -4],
 ];
 
 export default function Home() {
@@ -41,6 +40,14 @@ export default function Home() {
               {s}
             </span>
           ))}
+        </div>
+        <div aria-hidden className="pointer-events-none absolute bottom-6 right-10 hidden lg:block">
+          <div className="relative">
+            <span className="jp absolute -left-24 top-2 rotate-[-6deg] rounded-2xl bg-white px-3 py-1.5 text-lg font-extrabold text-brand-700 shadow-lg">
+              {wotd.japanese}!
+            </span>
+            <Mascot mood="happy" size={210} className="drop-shadow-2xl" />
+          </div>
         </div>
         <div className="relative max-w-xl">
           <p className="chip bg-white/15 py-1 text-white backdrop-blur">
