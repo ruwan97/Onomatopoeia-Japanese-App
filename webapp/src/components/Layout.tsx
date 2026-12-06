@@ -113,12 +113,16 @@ export default function Layout() {
 
       <footer className="hidden border-t border-slate-200/60 py-8 text-center text-sm text-muted sm:block dark:border-slate-800">
         <p>
-          Japanese Onomatopoeia · Learn <span className="jp">擬音語</span> &amp; <span className="jp">擬態語</span> ·{' '}
-          <a className="font-bold text-brand-600 hover:underline dark:text-brand-300" href="https://github.com/ruwan97/Onomatopoeia-Japanese-App" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          Japanese Onomatopoeia · Learn <span className="jp">擬音語</span> &amp; <span className="jp">擬態語</span>
         </p>
-        <p className="mt-1 text-xs">Your progress is saved privately in this browser.</p>
+        <nav aria-label="Footer" className="mt-3 flex justify-center gap-5 font-bold">
+          <Link to="/explore" className="hover:text-brand-600 dark:hover:text-brand-300">Explore</Link>
+          <Link to="/quiz" className="hover:text-brand-600 dark:hover:text-brand-300">Practice</Link>
+          <Link to="/library" className="hover:text-brand-600 dark:hover:text-brand-300">My library</Link>
+          <Link to="/profile" className="hover:text-brand-600 dark:hover:text-brand-300">Settings</Link>
+        </nav>
+        <p className="mt-3 text-xs">Your progress is saved on this device only — no sign-up needed.</p>
+        <p className="mt-1 text-xs">© {new Date().getFullYear()} Japanese Onomatopoeia</p>
       </footer>
 
       {!immersive && (
