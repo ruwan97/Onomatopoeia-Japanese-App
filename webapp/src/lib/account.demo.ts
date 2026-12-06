@@ -8,3 +8,4 @@ export function restoreSession() {
 export async function signIn() {}
 export async function signOut() {}
 export function preload() {}
+export async function deleteMyData() {}

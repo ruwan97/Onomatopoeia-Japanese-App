@@ -127,6 +127,7 @@ export default function Layout() {
           <Link to="/quiz" className="hover:text-brand-600 dark:hover:text-brand-300">Practice</Link>
           <Link to="/library" className="hover:text-brand-600 dark:hover:text-brand-300">My library</Link>
           <Link to="/profile" className="hover:text-brand-600 dark:hover:text-brand-300">Settings</Link>
+          <Link to="/privacy" className="hover:text-brand-600 dark:hover:text-brand-300">Privacy</Link>
         </nav>
         <p className="mt-3 text-xs">
           {authStatus === 'signedIn' ? 'Your progress is saved to your Google account.' : 'Use it free without an account — sign in with Google to save your progress.'}

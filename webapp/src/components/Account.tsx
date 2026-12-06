@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { CloudOff, Loader2, LogOut, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
-import { accountsEnabled, preload, signIn, signOut } from '@/lib/account';
+import { CloudOff, Loader2, LogOut, RefreshCw, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { accountsEnabled, deleteMyData, preload, signIn, signOut } from '@/lib/account';
 import { useAuth } from '@/store/useAuth';
 
 export function GoogleLogo({ className }: { className?: string }) {
@@ -62,6 +63,8 @@ const SYNC_TEXT = {
 /** Account card for the Profile page. */
 export function AccountCard() {
   const { status, user, sync, error } = useAuth();
+  const [armDelete, setArmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   if (!accountsEnabled) return null;
 
   if (status === 'signedIn' && user) {
@@ -76,9 +79,32 @@ export function AccountCard() {
             <s.icon className={clsx('size-4', sync === 'syncing' && 'animate-spin')} /> {s.text}
           </p>
         </div>
-        <button className="btn-ghost" onClick={() => void signOut()}>
-          <LogOut className="size-4" /> Sign out
-        </button>
+        <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+          <button className="btn-ghost" onClick={() => void signOut()}>
+            <LogOut className="size-4" /> Sign out
+          </button>
+          <button
+            className={clsx('btn px-3 py-1.5 text-xs', armDelete ? 'bg-rose-600 text-white hover:bg-rose-700' : 'text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10')}
+            disabled={deleting}
+            onClick={async () => {
+              if (!armDelete) {
+                setArmDelete(true);
+                setTimeout(() => setArmDelete(false), 5000);
+                return;
+              }
+              setDeleting(true);
+              try {
+                await deleteMyData();
+              } finally {
+                setDeleting(false);
+                setArmDelete(false);
+              }
+            }}
+          >
+            {deleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+            {armDelete ? 'Tap again to delete everything' : 'Delete my saved data'}
+          </button>
+        </div>
       </section>
     );
   }
@@ -88,6 +114,9 @@ export function AccountCard() {
       <div className="flex-1">
         <p className="text-lg font-extrabold">Save your progress</p>
         <p className="text-sm text-muted">Sign in with your Google account to keep your XP, streak and favorites — and continue on any phone or computer.</p>
+        <p className="mt-1 text-xs text-muted">
+          We only use your name, email and photo. <Link to="/privacy" className="font-bold underline">Privacy policy</Link>
+        </p>
         {error && <p className="mt-2 text-sm font-bold text-rose-600" role="alert">{error}</p>}
       </div>
       <GoogleSignInButton />

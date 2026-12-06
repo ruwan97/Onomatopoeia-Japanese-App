@@ -6,7 +6,7 @@ import {
   setPersistence, signInWithPopup, signInWithRedirect, signOut as fbSignOut, type User,
 } from 'firebase/auth';
 import {
-  doc, getDoc, initializeFirestore, onSnapshot, persistentLocalCache, serverTimestamp, setDoc,
+  deleteDoc, doc, getDoc, initializeFirestore, onSnapshot, persistentLocalCache, serverTimestamp, setDoc,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { firebaseConfig } from './firebaseConfig';
@@ -185,4 +185,16 @@ function friendlyError(e: unknown): string {
   if (code === 'auth/network-request-failed') return 'No internet connection. Please try again.';
   if (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-allowed') return 'Google sign-in isn’t available on this site yet.';
   return 'Sign-in didn’t work. Please try again.';
+}
+
+/** Removes the student's saved progress from Firestore, then signs out and clears this device. */
+export async function deleteMyData() {
+  const user = auth.currentUser;
+  if (!user) return;
+  clearTimeout(pushTimer);
+  stopSync();
+  await deleteDoc(doc(db, 'users', user.uid));
+  // Deleting the sign-in record itself needs a recent login; if Google refuses, the data is already gone.
+  await user.delete().catch(() => fbSignOut(auth));
+  useAppStore.getState().clearForSignOut();
 }
