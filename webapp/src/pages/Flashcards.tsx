@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Layers, RotateCcw, Shuffle, X } from 'lucide-react';
 import { CATEGORIES, WORDS, categoryFromSlug, shuffle, slug } from '@/lib/data';
 import { speak } from '@/lib/speech';
 import { useAppStore } from '@/store/useAppStore';
+import Mascot from '@/components/Mascot';
 import { CategoryBadge, EmptyState, ProgressBar, SpeakButton, categoryColor, usePageTitle } from '@/components/ui';
 
 const SESSION = 15;
@@ -108,7 +109,8 @@ export default function Flashcards() {
         <EmptyState icon={Layers} title="No cards in this deck" body="Add some favorites first, or pick another deck." action={<Link to="/explore" className="btn-primary">Explore words</Link>} />
       ) : done ? (
         <div className="card animate-pop p-8 text-center">
-          <p className="jp text-5xl font-extrabold text-brand-600 dark:text-brand-300">{known.length === deck.length ? 'バッチリ!' : 'おつかれさま!'}</p>
+          <Mascot mood={known.length === deck.length ? 'wow' : 'happy'} size={110} className="mx-auto" />
+          <p className="jp mt-2 text-5xl font-extrabold text-brand-600 dark:text-brand-300">{known.length === deck.length ? 'バッチリ!' : 'おつかれさま!'}</p>
           <h2 className="mt-3 text-2xl font-extrabold">Session complete</h2>
           <p className="mt-1 text-muted">+{xpEarned ?? 0} XP · words you knew are marked as learned</p>
           <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3">

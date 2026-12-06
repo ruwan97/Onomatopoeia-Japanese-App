@@ -8,6 +8,7 @@ import {
 import { CATEGORY_BY_NAME, SOUND_TYPES, difficultyMeta, slug, type SoundType, type Word } from '@/lib/data';
 import { hasJapaneseVoice, speak, speechSupported } from '@/lib/speech';
 import { mastery, useAppStore } from '@/store/useAppStore';
+import Mascot, { type MascotMood } from './Mascot';
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Animal: PawPrint,
@@ -180,13 +181,11 @@ export function WordGrid({ words }: { words: Word[] }) {
   );
 }
 
-export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: string; action?: ReactNode }) {
+export function EmptyState({ title, body, action, mood = 'thinking' }: { icon?: LucideIcon; title: string; body?: string; action?: ReactNode; mood?: MascotMood }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-14 text-center">
-      <div className="grid size-16 place-items-center rounded-3xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
-        <Icon className="size-8" />
-      </div>
-      <h3 className="mt-4 text-lg font-extrabold">{title}</h3>
+    <div className="card flex flex-col items-center px-6 py-12 text-center">
+      <Mascot mood={mood} size={104} />
+      <h3 className="mt-3 text-lg font-extrabold">{title}</h3>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
