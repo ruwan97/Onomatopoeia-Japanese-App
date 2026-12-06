@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import clsx from 'clsx';
-import { Download, Flame, Monitor, Moon, Pencil, Sun, Trash2, Upload, Volume2 } from 'lucide-react';
-import { CATEGORIES, DATA_VERSION, WORDS } from '@/lib/data';
+import { Flame, Monitor, Moon, Pencil, Sun, Trash2, Volume2 } from 'lucide-react';
+import { CATEGORIES, WORDS } from '@/lib/data';
 import { speak } from '@/lib/speech';
 import { levelInfo, mastery, useAppStore, type ThemeMode } from '@/store/useAppStore';
 import { CategoryIcon, ProgressBar, Ring, SectionHeader, useJapaneseVoice, usePageTitle } from '@/components/ui';
@@ -15,24 +15,9 @@ export default function Profile() {
   const [name, setName] = useState(s.displayName);
   const [msg, setMsg] = useState('');
   const [armReset, setArmReset] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const attempted = Object.values(s.progress).filter((p) => p.attempts > 0);
   const avgMastery = attempted.length ? Math.round(attempted.reduce((a, p) => a + mastery(p), 0) / attempted.length) : 0;
-
-  const exportData = () => {
-    const blob = new Blob([localStorage.getItem('onomatopoeia-web') ?? '{}'], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `onomatopoeia-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  const importData = async (f: File) => {
-    const ok = s.importData(await f.text());
-    setMsg(ok ? 'Progress imported.' : 'That file doesn’t look like a progress backup.');
-  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -135,14 +120,7 @@ export default function Profile() {
           <Row title="Auto-play audio" desc="Speak each word when you open it.">
             <Toggle checked={s.settings.autoPlay} onChange={(v) => s.updateSettings({ autoPlay: v })} label="Auto-play audio" />
           </Row>
-          <Row title="Backup" desc="Progress lives in this browser. Export it to move devices.">
-            <div className="flex gap-2">
-              <button className="btn-soft" onClick={exportData}><Download className="size-4" /> Export</button>
-              <button className="btn-soft" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> Import</button>
-              <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
-            </div>
-          </Row>
-          <Row title="Reset progress" desc="Clears XP, streak, favorites and history. Settings are kept.">
+          <Row title="Reset progress" desc="Start over: clears your XP, streak, favorites and history on this device.">
             <button
               className={clsx('btn', armReset ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10')}
               onClick={() => {
@@ -161,7 +139,6 @@ export default function Profile() {
           </Row>
         </div>
         {msg && <p className="mt-3 text-sm font-bold text-brand-600" role="status">{msg}</p>}
-        <p className="mt-6 text-center text-xs text-muted">Word list v{DATA_VERSION} · {WORDS.length} words</p>
       </section>
     </div>
   );
