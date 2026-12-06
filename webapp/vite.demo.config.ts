@@ -9,6 +9,7 @@ export default defineConfig({
   define: { 'import.meta.env.VITE_DEMO': JSON.stringify('1') },
   resolve: {
     alias: {
+      '@/pwa': fileURLToPath(new URL('./src/pwa.demo.ts', import.meta.url)),
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@data': fileURLToPath(new URL('../assets/data', import.meta.url)),
     },
