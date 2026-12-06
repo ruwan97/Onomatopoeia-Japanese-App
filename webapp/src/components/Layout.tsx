@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { BookHeart, Compass, Flame, GraduationCap, Home, LayoutGrid, Moon, Sun, UserRound } from 'lucide-react';
+import { BookHeart, Compass, Flame, GraduationCap, Home, LayoutGrid, Moon, Sun } from 'lucide-react';
 import { levelInfo, useAppStore } from '@/store/useAppStore';
+import { useAuth } from '@/store/useAuth';
+import { accountsEnabled } from '@/lib/account';
+import { Avatar, HeaderAccount } from './Account';
 import logoUrl from '@/assets/logo.svg';
 
 const NAV = [
@@ -40,6 +43,8 @@ export default function Layout() {
   const theme = useAppStore((s) => s.settings.theme);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const { level } = levelInfo(xp);
+  const authStatus = useAuth((st) => st.status);
+  const showSignIn = accountsEnabled && (authStatus === 'signedOut' || authStatus === 'signingIn');
   const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   useEffect(() => {
@@ -92,17 +97,19 @@ export default function Layout() {
             >
               {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
             </button>
+            {showSignIn ? (
+              <HeaderAccount level={level} />
+            ) : (
             <NavLink
               to="/profile"
               className={({ isActive }) =>
                 clsx('flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-bold transition', isActive ? 'bg-brand-50 dark:bg-brand-500/15' : 'hover:bg-slate-100 dark:hover:bg-slate-800')
               }
             >
-              <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-white">
-                <UserRound className="size-4" />
-              </span>
+              <Avatar size={32} />
               <span className="whitespace-nowrap">Lv {level}</span>
             </NavLink>
+            )}
           </div>
         </div>
       </header>
@@ -121,7 +128,9 @@ export default function Layout() {
           <Link to="/library" className="hover:text-brand-600 dark:hover:text-brand-300">My library</Link>
           <Link to="/profile" className="hover:text-brand-600 dark:hover:text-brand-300">Settings</Link>
         </nav>
-        <p className="mt-3 text-xs">Your progress is saved on this device only — no sign-up needed.</p>
+        <p className="mt-3 text-xs">
+          {authStatus === 'signedIn' ? 'Your progress is saved to your Google account.' : 'Use it free without an account — sign in with Google to save your progress.'}
+        </p>
         <p className="mt-1 text-xs">© {new Date().getFullYear()} Japanese Onomatopoeia</p>
       </footer>
 

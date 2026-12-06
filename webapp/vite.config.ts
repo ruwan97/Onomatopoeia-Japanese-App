@@ -40,6 +40,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        // Firebase Auth's sign-in handler lives under /__/ and must reach the network.
+        navigateFallbackDenylist: [/^\/__\//],
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,

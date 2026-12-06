@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@/pwa': fileURLToPath(new URL('./src/pwa.demo.ts', import.meta.url)),
+      '@/lib/account': fileURLToPath(new URL('./src/lib/account.demo.ts', import.meta.url)),
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@data': fileURLToPath(new URL('../assets/data', import.meta.url)),
     },

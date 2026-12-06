@@ -6,6 +6,7 @@ import Home from '@/pages/Home';
 import NotFound from '@/pages/NotFound';
 import './index.css';
 import { setupPWA } from '@/pwa';
+import { restoreSession } from '@/lib/account';
 
 import Explore from '@/pages/Explore';
 import { CategoriesPage, CategoryDetailPage } from '@/pages/Categories';
@@ -46,3 +47,4 @@ createRoot(document.getElementById('root')!).render(
 );
 
 setupPWA();
+restoreSession();
