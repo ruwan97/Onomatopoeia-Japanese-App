@@ -48,6 +48,26 @@ interface State {
   updateSettings: (s: Partial<Settings>) => void;
   resetProgress: () => void;
   importData: (json: string) => boolean;
+  applySynced: (data: Partial<SyncedData>) => void;
+  clearForSignOut: () => void;
+}
+
+/** The part of the state that is saved to the student's account when signed in. */
+export const SYNC_KEYS = ['displayName', 'favorites', 'learned', 'progress', 'xp', 'streak', 'lastStudyDay', 'quizHistory', 'settings'] as const;
+export type SyncedData = Pick<State, (typeof SYNC_KEYS)[number]>;
+
+export function pickSynced(s: SyncedData): SyncedData {
+  return {
+    displayName: s.displayName,
+    favorites: s.favorites,
+    learned: s.learned,
+    progress: s.progress,
+    xp: s.xp,
+    streak: s.streak,
+    lastStudyDay: s.lastStudyDay,
+    quizHistory: s.quizHistory,
+    settings: s.settings,
+  };
 }
 
 // XP rules mirror the Flutter UserProvider: +20 per correct, +5 per attempt, +100 perfect bonus.
@@ -154,6 +174,11 @@ export const useAppStore = create<State>()(
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 
       resetProgress: () => set({ ...initial, settings: get().settings, displayName: get().displayName }),
+
+      applySynced: (data) =>
+        set((s) => ({ ...data, settings: { ...s.settings, ...(data.settings ?? {}) } })),
+
+      clearForSignOut: () => set({ ...initial, settings: get().settings }),
 
       importData: (json) => {
         try {

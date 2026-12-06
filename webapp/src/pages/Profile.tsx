@@ -4,6 +4,7 @@ import { Flame, Monitor, Moon, Pencil, Sun, Trash2, Volume2 } from 'lucide-react
 import { CATEGORIES, WORDS } from '@/lib/data';
 import { speak } from '@/lib/speech';
 import { levelInfo, mastery, useAppStore, type ThemeMode } from '@/store/useAppStore';
+import { AccountCard } from '@/components/Account';
 import { CategoryIcon, ProgressBar, Ring, SectionHeader, useJapaneseVoice, usePageTitle } from '@/components/ui';
 
 export default function Profile() {
@@ -21,6 +22,7 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
+      <AccountCard />
       {/* Header */}
       <section className="card flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
         <Ring value={lvl.pct} size={112} stroke={10}>
@@ -120,7 +122,7 @@ export default function Profile() {
           <Row title="Auto-play audio" desc="Speak each word when you open it.">
             <Toggle checked={s.settings.autoPlay} onChange={(v) => s.updateSettings({ autoPlay: v })} label="Auto-play audio" />
           </Row>
-          <Row title="Reset progress" desc="Start over: clears your XP, streak, favorites and history on this device.">
+          <Row title="Reset progress" desc="Start over: clears your XP, streak, favorites and history.">
             <button
               className={clsx('btn', armReset ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10')}
               onClick={() => {
