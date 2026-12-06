@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --font-jp: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', sans-serif;
+
+  --color-brand-50: #eef7ff;
+  --color-brand-100: #d9edff;
+  --color-brand-200: #b6dcff;
+  --color-brand-300: #81c4fb;
+  --color-brand-400: #4fa8f5;
+  --color-brand-500: #2196f3;
+  --color-brand-600: #1e7ee0;
+  --color-brand-700: #1565c0;
+  --color-brand-800: #0d47a1;
+  --color-brand-900: #0b3474;
+
+  --color-bell: #f44336;
+  --color-sun: #ffcf33;
+
+  --color-ink: #1f2d3d;
+  --color-muted: #64748b;
+  --color-canvas: #f5f9ff;
+
+  --radius-4xl: 2rem;
+
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  --animate-fade-up: fade-up 0.4s ease-out both;
+  --animate-shake: shake 0.4s ease-in-out;
+
+  @keyframes pop {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fade-up {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased font-sans dark:bg-slate-950 dark:text-slate-100;
+    background-image:
+      radial-gradient(circle at 12% -10%, rgb(33 150 243 / 0.10), transparent 40%),
+      radial-gradient(circle at 100% 0%, rgb(255 183 206 / 0.18), transparent 35%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(circle at 12% -10%, rgb(33 150 243 / 0.15), transparent 40%),
+      radial-gradient(circle at 100% 0%, rgb(142 36 170 / 0.12), transparent 35%);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@utility card {
+  @apply rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.12)]
+    dark:border-slate-800 dark:bg-slate-900 dark:shadow-none;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition
+    active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700;
+}
+@utility btn-soft {
+  @apply btn bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20;
+}
+@utility btn-ghost {
+  @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
+}
+@utility input {
+  @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition
+    placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-500/15
+    dark:border-slate-700 dark:bg-slate-900;
+}
+@utility jp {
+  font-family: var(--font-jp);
+}
+@utility page-title {
+  @apply text-2xl font-extrabold tracking-tight sm:text-3xl;
+}
+
+/* 3D flip for flashcards */
+.flip { perspective: 1200px; }
+.flip-inner { transition: transform 0.55s cubic-bezier(0.3, 1.2, 0.4, 1); transform-style: preserve-3d; }
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
