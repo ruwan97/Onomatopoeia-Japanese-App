@@ -16,6 +16,7 @@ import QuizMenu from '@/pages/QuizMenu';
 import QuizPlay from '@/pages/QuizPlay';
 import Library from '@/pages/Library';
 import Profile from '@/pages/Profile';
+import Privacy from '@/pages/Privacy';
 
 const s = (el: React.ReactNode) => el;
 
@@ -35,6 +36,7 @@ const router = createRouter([
       { path: 'quiz/play', element: s(<QuizPlay />) },
       { path: 'library', element: s(<Library />) },
       { path: 'profile', element: s(<Profile />) },
+      { path: 'privacy', element: s(<Privacy />) },
       { path: '*', element: <NotFound /> },
     ],
   },

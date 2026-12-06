@@ -35,3 +35,8 @@ export async function signOut() {
   const m = await load();
   await m.signOut();
 }
+
+export async function deleteMyData() {
+  const m = await load();
+  await m.deleteMyData();
+}
