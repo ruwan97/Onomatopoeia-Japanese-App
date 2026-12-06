@@ -56,12 +56,12 @@ export default function Layout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 font-extrabold">
             <Logo />
-            <span className="leading-tight">
+            <span className="leading-tight sm:hidden lg:inline">
               <span className="block text-[15px]">Onomatopoeia</span>
               <span className="jp block text-[11px] font-bold text-brand-600 dark:text-brand-300">オノマトペ</span>
             </span>
           </Link>
-          <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="ml-4 hidden items-center gap-0.5 sm:flex lg:ml-6 lg:gap-1" aria-label="Main">
             {NAV.map(({ to, label, end }) => (
               <NavLink
                 key={to}
@@ -69,7 +69,7 @@ export default function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   clsx(
-                    'rounded-xl px-3.5 py-2 text-sm font-bold transition',
+                    'rounded-xl px-2.5 py-2 text-sm font-bold transition lg:px-3.5',
                     isActive ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
                   )
                 }
@@ -101,17 +101,17 @@ export default function Layout() {
               <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-white">
                 <UserRound className="size-4" />
               </span>
-              <span className="hidden sm:inline">Lv {level}</span>
+              <span className="whitespace-nowrap">Lv {level}</span>
             </NavLink>
           </div>
         </div>
       </header>
 
-      <main id="main" className={clsx('mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8', immersive ? 'pb-10' : 'pb-28 md:pb-16')}>
+      <main id="main" className={clsx('mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8', immersive ? 'pb-10' : 'pb-28 sm:pb-16')}>
         <Outlet />
       </main>
 
-      <footer className="hidden border-t border-slate-200/60 py-8 text-center text-sm text-muted md:block dark:border-slate-800">
+      <footer className="hidden border-t border-slate-200/60 py-8 text-center text-sm text-muted sm:block dark:border-slate-800">
         <p>
           Japanese Onomatopoeia · Learn <span className="jp">擬音語</span> &amp; <span className="jp">擬態語</span> ·{' '}
           <a className="font-bold text-brand-600 hover:underline dark:text-brand-300" href="https://github.com/ruwan97/Onomatopoeia-Japanese-App" target="_blank" rel="noreferrer">
@@ -124,7 +124,7 @@ export default function Layout() {
       {!immersive && (
         <nav
           aria-label="Main"
-          className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-3xl border border-slate-200/70 bg-white/90 px-1 py-1.5 shadow-xl backdrop-blur-xl md:hidden dark:border-slate-800 dark:bg-slate-900/90"
+          className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-3xl border border-slate-200/70 bg-white/90 px-1 py-1.5 shadow-xl backdrop-blur-xl sm:hidden dark:border-slate-800 dark:bg-slate-900/90"
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
           {NAV.map(({ to, label, icon: Icon, end }) => (
