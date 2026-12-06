@@ -54,24 +54,18 @@ Requires Node 20+.
 
 ## Deploy free on Firebase Hosting
 
+The app is a second Hosting site inside the existing Firebase project **`ruwan-chamikara`**
+(the one that also hosts the portfolio). Site ID: **`japanese-onomatopoeia`** →
+`https://japanese-onomatopoeia.web.app`. One project can hold several sites on the free plan;
+the free storage and daily transfer quota is shared between them.
+
 ### One-time setup
 
-1. Create a project at <https://console.firebase.google.com> (Spark / no-cost plan, no card needed).
-2. Install the CLI and log in:
-   ```bash
-   npm install -g firebase-tools
-   firebase login
-   ```
-3. Put your project ID in `webapp/.firebaserc` (replace `YOUR_FIREBASE_PROJECT_ID`).
-
-### Manual deploy
-
-```bash
-cd webapp
-npm run deploy     # build + firebase deploy --only hosting
-```
-
-Your site is live at `https://<project-id>.web.app`.
+1. Firebase console → project `ruwan-chamikara` → **Hosting** → **Add another site** → site ID
+   `japanese-onomatopoeia`. (If that ID is taken, pick another and change `"site"` in `webapp/firebase.json`.)
+2. Project settings → **Service accounts** → **Generate new private key**. Add the whole JSON as repository
+   secret `FIREBASE_SERVICE_ACCOUNT` in this repo (Settings → Secrets and variables → Actions).
+   Delete the downloaded file afterwards.
 
 ### Automatic deploys (GitHub Actions)
 
@@ -80,16 +74,14 @@ Your site is live at `https://<project-id>.web.app`.
 - **push to `main`/`master`** → deploys live
 - **pull request** → deploys a 7-day preview URL and comments it on the PR
 
-To enable it:
+### Manual deploy
 
-1. Create a service-account key: Google Cloud console → IAM & Admin → Service accounts → create one with
-   the role *Firebase Hosting Admin* → Keys → Add key → JSON. Add the whole JSON as repository secret
-   `FIREBASE_SERVICE_ACCOUNT`.
-   (Shortcut: `firebase init hosting:github` does this for you, but names the secret
-   `FIREBASE_SERVICE_ACCOUNT_<PROJECT_ID>` — either rename it or update the workflow.)
-2. Add a repository **variable** `FIREBASE_PROJECT_ID` (Settings → Secrets and variables → Actions → Variables).
-
-If `firebase init` asks to overwrite `firebase.json`, answer **No** — the one here is already tuned.
+```bash
+npm install -g firebase-tools
+firebase login
+cd webapp
+npm run deploy     # build + firebase deploy --only hosting
+```
 
 ### Custom domain
 
