@@ -14,6 +14,7 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(s.displayName);
   const [msg, setMsg] = useState('');
+  const [armReset, setArmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const attempted = Object.values(s.progress).filter((p) => p.attempts > 0);
@@ -143,10 +144,19 @@ export default function Profile() {
           </Row>
           <Row title="Reset progress" desc="Clears XP, streak, favorites and history. Settings are kept.">
             <button
-              className="btn bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10"
-              onClick={() => confirm('Reset all progress? This cannot be undone.') && s.resetProgress()}
+              className={clsx('btn', armReset ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10')}
+              onClick={() => {
+                if (!armReset) {
+                  setArmReset(true);
+                  setTimeout(() => setArmReset(false), 4000);
+                  return;
+                }
+                s.resetProgress();
+                setArmReset(false);
+                setMsg('Progress reset.');
+              }}
             >
-              <Trash2 className="size-4" /> Reset
+              <Trash2 className="size-4" /> {armReset ? 'Tap again to confirm' : 'Reset'}
             </button>
           </Row>
         </div>

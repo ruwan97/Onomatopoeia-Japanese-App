@@ -159,7 +159,9 @@ export function WordCard({ word, index = 0 }: { word: Word; index?: number }) {
 
 export function WordGrid({ words }: { words: Word[] }) {
   const [limit, setLimit] = useState(36);
-  useEffect(() => setLimit(36), [words]);
+  useEffect(() => {
+    setLimit(36);
+  }, [words]);
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

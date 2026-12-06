@@ -155,7 +155,7 @@ export default function QuizPlay() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-5 flex items-center gap-3">
-        <button className="btn-ghost size-10 rounded-full p-0" aria-label="Quit quiz" onClick={() => (answers.length === 0 || confirm('Quit this quiz? Your progress in this round will be lost.')) && navigate('/quiz')}>
+        <button className="btn-ghost size-10 rounded-full p-0" aria-label="Quit quiz" onClick={() => navigate('/quiz')}>
           <X className="size-5" />
         </button>
         <ProgressBar value={(i + (picked !== null ? 1 : 0)) / questions.length} color={meta.color} className="h-3" />

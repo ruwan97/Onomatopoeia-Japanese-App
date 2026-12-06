@@ -1,31 +1,25 @@
-import { StrictMode, Suspense, lazy } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
 import NotFound from '@/pages/NotFound';
 import './index.css';
 
-// Code-split everything except the landing page.
-const Explore = lazy(() => import('@/pages/Explore'));
-const CategoriesPage = lazy(() => import('@/pages/Categories').then((m) => ({ default: m.CategoriesPage })));
-const CategoryDetailPage = lazy(() => import('@/pages/Categories').then((m) => ({ default: m.CategoryDetailPage })));
-const WordDetail = lazy(() => import('@/pages/WordDetail'));
-const Flashcards = lazy(() => import('@/pages/Flashcards'));
-const QuizMenu = lazy(() => import('@/pages/QuizMenu'));
-const QuizPlay = lazy(() => import('@/pages/QuizPlay'));
-const Library = lazy(() => import('@/pages/Library'));
-const Profile = lazy(() => import('@/pages/Profile'));
+import Explore from '@/pages/Explore';
+import { CategoriesPage, CategoryDetailPage } from '@/pages/Categories';
+import WordDetail from '@/pages/WordDetail';
+import Flashcards from '@/pages/Flashcards';
+import QuizMenu from '@/pages/QuizMenu';
+import QuizPlay from '@/pages/QuizPlay';
+import Library from '@/pages/Library';
+import Profile from '@/pages/Profile';
 
-const Loading = () => (
-  <div className="flex justify-center py-24" aria-label="Loading">
-    <span className="size-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
-  </div>
-);
+const s = (el: React.ReactNode) => el;
 
-const s = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
-
-const router = createBrowserRouter([
+// VITE_DEMO builds a single self-contained HTML file (used for the hosted demo), which can't use URL paths.
+const createRouter = import.meta.env.VITE_DEMO ? createMemoryRouter : createBrowserRouter;
+const router = createRouter([
   {
     element: <Layout />,
     children: [

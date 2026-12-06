@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { BookHeart, Compass, Flame, GraduationCap, Home, LayoutGrid, Moon, Sun, UserRound } from 'lucide-react';
 import { levelInfo, useAppStore } from '@/store/useAppStore';
+import logoUrl from '@/assets/logo.svg';
 
 const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -28,7 +29,7 @@ function useThemeClass() {
 }
 
 export function Logo({ className }: { className?: string }) {
-  return <img src="/favicon.svg" alt="" className={clsx('size-9 rounded-xl', className)} />;
+  return <img src={logoUrl} alt="" className={clsx('size-9 rounded-xl', className)} />;
 }
 
 export default function Layout() {
@@ -41,7 +42,9 @@ export default function Layout() {
   const { level } = levelInfo(xp);
   const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-  useEffect(() => window.scrollTo({ top: 0 }), [pathname]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
   const immersive = pathname.startsWith('/quiz/play') || pathname.startsWith('/flashcards');
 
   return (
